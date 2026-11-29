@@ -49,7 +49,7 @@
   function visible(it, role){
     if(it.need==='admin_only') return role==='admin';
     if(it.need==='pu') return ['admin','power_user'].indexOf(role)>=0;
-    if(it.need==='hp2') return ['admin','power_user','agronomy_admin'].indexOf(role)>=0;
+    if(it.need==='hp2') return ['admin','power_user','agronomy_admin','agronomy_viewer'].indexOf(role)>=0;   /* 2026-11-29: viewers open the planner view-only */
     if(it.need==='admin') return ['admin','power_user','agronomy_admin','agronomy_viewer'].indexOf(role)>=0;
     return true;
   }
