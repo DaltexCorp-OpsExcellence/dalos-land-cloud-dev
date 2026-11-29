@@ -558,6 +558,13 @@ body:has(#modalRoot .bkovl) .toast.err+.toast.err{top:auto;bottom:calc(var(--bk-
   /* safety net: anything still wider than the screen is clipped instead of making the whole page scroll sideways
      (clip, not hidden: no new scroll box, so sticky headers keep working) */
   .main{overflow-x:clip}}
+/* 2026-11-29 view-only (agronomy_viewer): every edit is refused by the DB too; this only hides / disarms the controls */
+.hp-ro [data-logharvest],.hp-ro #saveEst,.hp-ro #saveAct,.hp-ro #clrAct,.hp-ro #saveLog,.hp-ro #saveWin,.hp-ro .mf [data-edit]{display:none!important}
+.hp-ro .estbtn,.hp-ro .budbtn,.hp-ro .todayact,.hp-ro .mg td.click{cursor:default!important;pointer-events:none}
+.hp-ro .mg td.click:hover{outline:none;background:inherit}
+.hp-ro .dayin{border-bottom-color:transparent!important;cursor:default}
+.hp-ro .wdate,.hp-ro .wnote{pointer-events:none;opacity:.8}
+.ro-pill{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--accent-bg,#eef4ef);color:var(--accent,#2b5c3f);border:1px solid color-mix(in srgb,var(--accent,#2b5c3f) 30%,transparent)}
 </style>
 
 <div class="app">
@@ -635,7 +642,9 @@ async function boot(){
     b.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3l5 5-5 5M9 3l5 5-5 5"/></svg><span>Collapse</span>';
     b.onclick=()=>{const o=document.body.classList.toggle('rail-open');b.setAttribute('aria-expanded',o);b.title=o?'Collapse menu':'Expand menu';setTimeout(()=>dispatchEvent(new Event('resize')),220)};
     lg.insertAdjacentElement('afterend',b)})();
-  if(!['admin','power_user','agronomy_admin'].includes(acct.role)){gate('Harvest Planner','The Harvest Planner is open to admins, power users and agronomy admins. Ask an admin if you need access.',false);return}
+  if(!['admin','power_user','agronomy_admin','agronomy_viewer'].includes(acct.role)){gate('Harvest Planner','The Harvest Planner is open to admins, power users and agronomy staff. Ask an admin if you need access.',false);return}
+  const RO_USER=acct.role==='agronomy_viewer';   /* 2026-11-29: view-only (DB: hp2_can_read reads, hp2_can_use writes) */
+  if(RO_USER){document.body.classList.add('hp-ro');const ld=document.getElementById('liveDot');if(ld)ld.insertAdjacentHTML('afterend','<span class="ro-pill" title="You can see the plan, actuals and estimates. Changes are made by agronomy admins.">View only</span>')}
   try{
     const ss=(await SBC.from('seasons').select('id,name,active').order('name')).data||[];
     let pick=null;try{pick=localStorage.getItem('hp2_season')}catch(e){}
@@ -690,13 +699,14 @@ async function boot(){
     const today=cairoDate(Date.now());
     /* "changes since week N": options are ISO weeks (Mon–Sun); each value is the day before that week's Monday */
     const meetings=[];{const t=new Date(today+'T00:00:00Z');t.setUTCDate(t.getUTCDate()-((t.getUTCDay()+6)%7)-1);for(let k=0;k<10;k++){meetings.push(t.toISOString().slice(0,10));t.setUTCDate(t.getUTCDate()-7)}}
-    startApp({sb:SBC,season,seasonId:S_ID,y1,today,plots,plan:PLAN,planAt:PLAN_AT,bd:Object.fromEntries((bdet||[]).map(r=>[r.block_id,r])),windows,tf,reasons,meetings,me:{id:session.user.id,name:acct.name||'Me'},role:acct.role,names,rlabel});
+    startApp({ro:RO_USER,sb:SBC,season,seasonId:S_ID,y1,today,plots,plan:PLAN,planAt:PLAN_AT,bd:Object.fromEntries((bdet||[]).map(r=>[r.block_id,r])),windows,tf,reasons,meetings,me:{id:session.user.id,name:acct.name||'Me'},role:acct.role,names,rlabel});
   }catch(err){gate('Could not load','Live-data load error: '+esc0((err&&err.message)||String(err))+'. Refresh if you just signed in.',false);console.error(err)}
 }
 function esc0(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 </script>
 <script>
 function startApp(DB){
+const RO=!!DB.ro;   /* view-only user: no edit dialogs, plan cells read-only */
 const TODAY=DB.today, BEARING_AGE=7, SB=DB.sb;
 const cairoDate0=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
 const REASONS=DB.reasons.map(r=>r.label), REASON_CODE=Object.fromEntries(DB.reasons.map(r=>[r.label,r.code]));
@@ -873,7 +883,7 @@ const hasPlan=(p,d)=>(p.id+'|'+d) in PLAN;           /* a stored row, including 
    v = null clears the cell (blank input); v = 0 stores a real 0 t plan. */
 let PENDING=0;
 const setPlanK=(k,v)=>{if(v===null)delete PLAN[k];else PLAN[k]=v};
-async function savePlan(k,v,old,force){const i=k.lastIndexOf('|'),bid=k.slice(0,i),day=k.slice(i+1);PENDING++;
+async function savePlan(k,v,old,force){if(RO)return;const i=k.lastIndexOf('|'),bid=k.slice(0,i),day=k.slice(i+1);PENDING++;
   const r=await SB.rpc('hp2_save_plan_cell',{p_season:DB.seasonId,p_block:bid,p_day:day,p_value:v,p_expect_at:PLAN_AT[k]||null,p_check:!force});PENDING--;
   const cell=()=>document.querySelector(`[data-plan="${k}"]`);
   if(r.error||!r.data){setPlanK(k,old);rerenderKeep();cell()?.classList.add('bad');
@@ -1056,7 +1066,7 @@ function viewEst(part){
         <td class="num calc">${p.ev.length?n1(e/p.area):'–'}</td><td class="num calc"><button class="budbtn" data-budget="${p.id}" aria-label="Set budget">${p.budget?n0(p.budget):'+ budget'}</button></td><td class="num ${d>0.5?'pos':d<-0.5?'neg':''}">${p.budget&&p.ev.length?sgn(d):'<span class="calc">–</span>'}</td>${bdCells([p])}<td class="num">${tfCell(p)}</td>
         <td class="num" data-tip="h:${p.id}"><div class="harv">${n0(t)}<span class="bar"><i style="width:${Math.min(100,pct)}%"></i></span></div></td>
         <td class="num ${rem<-0.5?'neg':''}">${n0(rem)}</td>
-        ${dvals.map((v,i)=>days[i]<TODAY?pastCell(actDay(p,days[i]),v,i,false,p.id):`<td class="day ${i===0?'daystart':''} ${wkCls(days[i])} ${afterWin(p.variety,days[i])?'offwin':''}" ${afterWin(p.variety,days[i])?'title="After the '+esc(p.variety)+' harvest window ('+fmtD(WIN[p.variety].end)+')"':beforeWin(p.variety,days[i])?'title="The '+esc(p.variety)+' harvest window starts '+fmtD(WIN[p.variety].start)+'"':''}><input class="dayin ${hasPlan(p,days[i])?(v===0?'zero':''):'z'}" ${hasPlan(p,days[i])&&v===0?'title="0 t planned (no picking)"':''} data-plan="${p.id}|${days[i]}" value="${hasPlan(p,days[i])?v:''}" placeholder="–" inputmode="decimal" aria-label="Plan ${p.sector}-${p.plot} ${days[i]}">${days[i]===TODAY?`<button class="todayact" data-act="${p.id}|${TODAY}">${actDay(p,TODAY)?'act '+n0(actDay(p,TODAY)):'+ actual'}</button>`:''}</td>`).join('')}
+        ${dvals.map((v,i)=>days[i]<TODAY?pastCell(actDay(p,days[i]),v,i,false,p.id):`<td class="day ${i===0?'daystart':''} ${wkCls(days[i])} ${afterWin(p.variety,days[i])?'offwin':''}" ${afterWin(p.variety,days[i])?'title="After the '+esc(p.variety)+' harvest window ('+fmtD(WIN[p.variety].end)+')"':beforeWin(p.variety,days[i])?'title="The '+esc(p.variety)+' harvest window starts '+fmtD(WIN[p.variety].start)+'"':''}><input ${RO?'readonly tabindex="-1" ':''}class="dayin ${hasPlan(p,days[i])?(v===0?'zero':''):'z'}" ${hasPlan(p,days[i])&&v===0?'title="0 t planned (no picking)"':''} data-plan="${p.id}|${days[i]}" value="${hasPlan(p,days[i])?v:''}" placeholder="–" inputmode="decimal" aria-label="Plan ${p.sector}-${p.plot} ${days[i]}">${days[i]===TODAY?`<button class="todayact" data-act="${p.id}|${TODAY}">${actDay(p,TODAY)?'act '+n0(actDay(p,TODAY)):'+ actual'}</button>`:''}</td>`).join('')}
         ${tail(rem,dvals,[p])}</tr>`;
     }
   }
@@ -1132,7 +1142,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey)return;co
   const td=i.closest('td'),tr=td.parentElement,col=[...tr.children].indexOf(td);let n=tr.nextElementSibling;
   while(n){const c=n.children[col]?.querySelector('input');if(c){i.blur&&i.dispatchEvent(new Event('change',{bubbles:true}));const sel=c.dataset.plan?`[data-plan="${c.dataset.plan}"]`:null;setTimeout(()=>{(sel?document.querySelector(sel):c)?.focus();(sel?document.querySelector(sel):c)?.select?.()},0);return}n=n.nextElementSibling}});
 /* blank input = no plan (clears the cell); 0 = a real 0 t plan */
-document.addEventListener('change',e=>{const i=e.target.closest('[data-plan]');if(!i)return;const k=i.dataset.plan,raw=i.value.trim();const x=raw===''?null:parseT(raw);if(x!==null&&isNaN(x)){i.classList.add('bad');toast('Plan not saved: type a number, 0 or more (or leave blank for no plan)');return}
+document.addEventListener('change',e=>{if(RO)return;const i=e.target.closest('[data-plan]');if(!i)return;const k=i.dataset.plan,raw=i.value.trim();const x=raw===''?null:parseT(raw);if(x!==null&&isNaN(x)){i.classList.add('bad');toast('Plan not saved: type a number, 0 or more (or leave blank for no plan)');return}
   const v=x===null?null:r2(x),old=k in PLAN?PLAN[k]:null;if(v===old){i.classList.remove('bad');return}setPlanK(k,v);savePlan(k,v,old);
   rerenderKeep();});
 function keepScroll(fn){const w=document.querySelector('.mg,#pgrid');const y=scrollY,sx=w?.scrollLeft,sy=w?.scrollTop;fn();scrollTo(0,y);
@@ -1257,7 +1267,7 @@ function openGroupHistory(key){
    ${ch.map(c=>`<tr><td class="calc">${fmtD(c.e.d)}</td><td><button class="chg" style="margin:0" data-hist="${c.p.id}"><span class="plot">${c.p.sector}-${c.p.plot}</span></button></td><td>${esc(c.p.farm)}</td><td class="num calc">${n0(c.prev)}</td><td class="num">${n0(c.e.v)}</td><td class="num ${c.d>0?'pos':'neg'}">${sgn(c.d)}</td><td>${c.e.reason?`<span class="rchip">${esc(c.e.reason)}</span>`:'<span class="rchip none">—</span>'}</td><td class="calc">${esc(c.e.by)}</td></tr>`).join('')}
    </tbody></table></div></div><div class="mf"><button class="btn" data-close>Close</button></div>`);
 }
-function openEdit(id,kindIn){
+function openEdit(id,kindIn){if(RO)return;
   const p=PLOTS.find(x=>x.id===id);const kind=kindIn||'update';let mode='volume',reason=null;
   const cur=kind==='budget'?p.budget:est(p);const hasPrev=kind==='budget'?p.ev.some(e=>e.kind==='budget'):p.ev.length>0;
   let tv=hasPrev?cur:null;   /* value in tonnes, kept at full precision while switching units */
@@ -1316,7 +1326,7 @@ function applyAct(p,d,arr,meta){p.ameta=p.ameta||{};if(arr.every(v=>!v)){delete 
 function readAin(box){let bad=false;const a=[...box.querySelectorAll('[data-ai]')].map(i=>{const x=parseT(i.value);i.classList.toggle('bad',isNaN(x));if(isNaN(x)){bad=true;return 0}return x});return bad?null:a}
 const softAin=box=>[...box.querySelectorAll('[data-ai]')].map(i=>{const x=parseT(i.value);return isNaN(x)?0:x});
 // rows = [{p, a:[pack,sort,local,waste]}] for ONE day → one atomic RPC
-async function saveActs(d,rows){
+async function saveActs(d,rows){if(RO)return;
   if(!rows.length)return true;
   const {error}=await SB.rpc('hp2_save_actuals_day',{p_season:DB.seasonId,p_day:d,p_rows:rows.map(({p,a})=>({block_id:p.id,expect_at:(p.aat&&p.aat[d])||null,to_packhouse_t:r3(a[0]),field_sorting_t:r3(a[1]),local_sales_t:r3(a[2]),waste_t:r3(a[3])}))});
   if(error){if(/CONFLICT/.test(error.message)){const id=(error.message.match(/CONFLICT: ([0-9a-f-]{36})/)||[])[1],pp=PLOTS.find(x=>x.id===id);
@@ -1334,7 +1344,7 @@ async function refreshActDay(d,ps){const ids=ps.map(p=>p.id);const got={};
 const actRow=(p,d)=>(p.daily[d]||[0,0,0,0]).slice();
 const colHead=([k,l,ar,c])=>`<span class="ch">${l}<span class="ar" lang="ar">${ar}</span></span>`;
 function actFields(arr,pre){return ACOLS.map((c,j)=>`<div class="field"><label class="lbl" for="${pre}${j}">${colHead(c)}</label><input class="ain" style="--c:${c[3]}" id="${pre}${j}" data-ai="${j}" inputmode="decimal" value="${arr[j]||''}" placeholder="—"></div>`).join('')}
-function openActual(id,d){
+function openActual(id,d){if(RO)return;
   const p=PLOTS.find(x=>x.id===id);let date=d||TODAY;
   const meta=()=>p.ameta?.[date]?`Last entered by ${esc(p.ameta[date].by)} · ${esc(p.ameta[date].at)}`:(p.daily[date]?'From the harvest log':'No entry yet for this day');
   modal(`<div class="mh"><div><h3>Harvest entry</h3><div class="meta">${esc(p.farm)} · <span class="plot">${p.sector}-${p.plot}</span> ${esc(p.variety)} · tonnes</div></div><button class="x" aria-label="Close">×</button></div>
@@ -1349,7 +1359,7 @@ function openActual(id,d){
   $('#clrAct').onclick=async()=>{if(!confirm('Delete the harvest entry for '+fmtD(date)+'?'))return;if(!await saveActs(date,[{p,a:[0,0,0,0]}]))return;closeModal(true);keepScroll(render);toast(`Cleared · ${p.sector}-${p.plot} ${fmtD(date)}`)};
   $('#saveAct').onclick=async()=>{const sb=$('#saveAct');if(sb.disabled)return;const a=readAin($('#aflds'));if(!a){toast('Fix the boxes in red: numbers only, 0 or more');return}sb.disabled=true;if(!await saveActs(date,[{p,a}])){sb.disabled=false;return}closeModal(true);keepScroll(render);toast(`Saved · ${p.sector}-${p.plot} ${fmtD(date)} · ${n1(aDay(a))} t`)};
 }
-function openLog(){
+function openLog(){if(RO)return;
   let date=TODAY,farm=S.farm==='All'?FARMS[1]:S.farm,onlyOpen=true;
   const recent=p=>[...Array(8)].some((_,i)=>{const d=addDays(date,-i);return p.daily[d]||planVal(p,d)>0});   /* never hide plots harvested or planned in the last 7 days */
   const hidden=()=>PLOTS.filter(p=>p.farm===farm&&onlyOpen&&est(p)-total(p)<=1&&!recent(p)&&!planVal(p,date)&&!p.daily[date]).length;
@@ -1404,7 +1414,8 @@ function openWindows(focus){
   document.querySelector('.modal').style.width='min(900px,100%)';
   const f=document.querySelector('tr.grp .wdate');if(f){f.focus();f.closest('tr').scrollIntoView({block:'center'})}
   document.querySelectorAll('[data-wrow]').forEach(r=>r.oninput=()=>{const a=r.querySelector('[data-w=start]').value,b=r.querySelector('[data-w=end]').value;r.querySelector('.wdays').textContent=a&&b?Math.round((new Date(b)-new Date(a))/864e5)+1:'–'});
-  $('#saveWin').onclick=async()=>{const rows=[],clears=[];let bad=0;document.querySelectorAll('[data-wrow]').forEach(r=>{const v=r.dataset.wrow,w=WIN[v];const sa=r.querySelector('[data-w=start]'),sb=r.querySelector('[data-w=end]'),a=sa.value,b=sb.value;
+  if(RO){document.querySelectorAll('.wdate,.wnote').forEach(i=>i.disabled=true)}
+  $('#saveWin').onclick=async()=>{if(RO)return;const rows=[],clears=[];let bad=0;document.querySelectorAll('[data-wrow]').forEach(r=>{const v=r.dataset.wrow,w=WIN[v];const sa=r.querySelector('[data-w=start]'),sb=r.querySelector('[data-w=end]'),a=sa.value,b=sb.value;
       const wrong=(!!a!==!!b)||(a&&b&&a>b);sa.classList.toggle('bad',!!wrong);sb.classList.toggle('bad',!!wrong);if(wrong){bad++;return}
       if(!a&&!b&&w.start){clears.push(v);return}
       if(a&&b&&(a!==w.start||b!==w.end))rows.push({v,a,b,note:r.querySelector('.wnote').value.trim()})});
