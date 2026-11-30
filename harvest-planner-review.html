@@ -1490,8 +1490,8 @@ const TF=DB.tf;
 const tf=p=>TF[p.id];
 const tfCell=p=>{const t=tf(p);if(!t)return '<span class="calc" title="No Aerobotics link for this plot">—</span>';
   const under=t[1]==='Undersize'||+t[1]<6&&t[1]!=='';
-  return `<span class="tf1" title="TrueFruit scan ${fmtDY(t[2])} · avg ${t[0]} mm · most common count ${t[1]==='Undersize'?'undersize':(t[1]||'n/a')}">${n1(t[0])}<small> mm</small>${t[1]?`<span class="tfc ${t[1]==='Undersize'?'u':''}">${t[1]==='Undersize'?'Under':'count '+esc(String(t[1]))}</span>`:''}</span>`};
-const tfAgg=ps=>{let s=0,a=0;ps.forEach(p=>{const t=tf(p);if(t){s+=t[0]*p.area;a+=p.area}});return a?`<span class="tf1">${n1(s/a)}<small> mm</small></span>`:'<span class="calc">—</span>'};
+  return `<span class="tf1" title="TrueFruit scan ${fmtDY(t[2])} · avg ${t[0]} mm · most common count ${t[1]==='Undersize'?'undersize':(t[1]||'n/a')}"><span>${n1(t[0])}<small> mm</small></span>${t[1]?`<span class="tfc ${t[1]==='Undersize'?'u':''}">${t[1]==='Undersize'?'Under':'count '+esc(String(t[1]))}</span>`:''}</span>`};
+const tfAgg=ps=>{let s=0,a=0;ps.forEach(p=>{const t=tf(p);if(t){s+=t[0]*p.area;a+=p.area}});return a?`<span class="tf1"><span>${n1(s/a)}<small> mm</small></span></span>`:'<span class="calc">—</span>'};
 document.addEventListener('click',e=>{const w=e.target.closest('[data-win]');if(w){hideTip();openWindows(w.dataset.win)}if(e.target.closest('[data-windows]'))openWindows()});
 
 // ---------- "as of month" estimate (replaces the fixed Nov update column) ----------
