@@ -598,7 +598,8 @@ body.nomk .mk{display:none}
 <li><b>Area card</b> says Total area (the number it shows), with EXP / WIP underneath.</li>
 <li><b>Budget card</b> says Budget · Raw PK.</li>
 <li><b>Summary tab</b>: By variety and By farm one under the other, full width.</li>
-<li><b>Estimate snapshots</b> (Summary tab) get a Total row.</li></ol>
+<li><b>Estimate snapshots</b> (Summary tab) get a Total row.</li>
+<li><b>Summary tables</b> get two yield columns: Yield EXP (latest estimate ÷ EXP area, t/fed) and Actual t/fed (Raw PK harvested ÷ total area).</li></ol>
 <button type="button" onclick="document.body.classList.toggle('nomk')">Show / hide numbers</button></div>
 <div class="topbar">
       <button class="menubtn" id="menuBtn" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
@@ -1174,17 +1175,20 @@ document.addEventListener('change',e=>{if(RO)return;const i=e.target.closest('[d
 function keepScroll(fn){const w=document.querySelector('.mg,#pgrid');const y=scrollY,sx=w?.scrollLeft,sy=w?.scrollTop;fn();scrollTo(0,y);
   const w2=document.querySelector('.mg,#pgrid');if(w2){w2.scrollLeft=sx||0;w2.scrollTop=sy||0}}
 
+/* review: yield columns — Yield EXP = latest estimate of EXP plots ÷ EXP area; Actual t/fed = Raw PK actual ÷ total area */
+const yExp=ps=>{let e=0,a=0;ps.forEach(p=>{if(productive(p)){e+=est(p);a+=p.area}});return a?n1(e/a):'–'};
+const yAct=ps=>{let t=0,a=0;ps.forEach(p=>{t+=total(p);a+=p.area});return a?n1(t/a):'–'};
 function rollTable(keyFn,label,list,extraCol){
   const g={};list.forEach(p=>(g[keyFn(p)]=g[keyFn(p)]||[]).push(p));
   const ent=Object.entries(g).sort((a,b)=>agg(b[1],S.since).est-agg(a[1],S.since).est);
   const body=ent.map(([k,ps])=>{GROUPS[k]=ps;const a=agg(ps,S.since);const d=a.est-a.budget;
     return `<tr><td class="vname">${esc(k)}${extraCol?` <span class="calc" style="font-weight:400">${esc(extraCol(ps))}</span><br>${winChip(k)}`:''}</td><td class="num">${n0(a.budget)}</td><td class="num calc mcell" data-mk="rt|${label}|${esc(k)}" data-mv="${ps.reduce((t,p)=>t+estAt(p,monthEnd(S.month)),0)}"><span class="mval">${n0(ps.reduce((t,p)=>t+estAt(p,monthEnd(S.month)),0))}</span></td>
-      <td class="num"><div class="estcell"><span class="bslot">${gbadge(k,ps)}</span><b style="color:var(--text)">${n0(a.est)}</b></div></td>${a.budget&&a.est?`<td class="num ${d>0.5?'pos':d<-0.5?'neg':''}">${sgn(d)}</td>
+      <td class="num"><div class="estcell"><span class="bslot">${gbadge(k,ps)}</span><b style="color:var(--text)">${n0(a.est)}</b></div></td><td class="num">${yExp(ps)}</td>${a.budget&&a.est?`<td class="num ${d>0.5?'pos':d<-0.5?'neg':''}">${sgn(d)}</td>
       <td class="c"><span class="pill ${d>0.5?'p':'np'}" style="${d<-0.5?'background:var(--red-bg);color:var(--red)':''}">${d>0.5?'Surplus':d<-0.5?'Deficit':'On budget'}</span></td>`:'<td class="num calc">–</td><td class="c"></td>'}
-      <td class="num">${n0(a.tot)}</td><td class="num">${n0(a.tot/a.est*100)}%</td></tr>`}).join('');
+      <td class="num">${n0(a.tot)}</td><td class="num">${yAct(ps)}</td><td class="num">${n0(a.tot/a.est*100)}%</td></tr>`}).join('');
   const A=agg(list,S.since);
-  return `<div class="table-wrap"><table><thead><tr><th>${label}</th><th>Budget</th><th>${monthSel()}</th><th>Latest</th><th>vs budget</th><th class="c">Status</th><th>Raw PK actual</th><th>% of est.</th></tr></thead>
-   <tbody>${body}<tr class="tot"><td>Total</td><td class="num">${n0(A.budget)}</td><td class="num mcell" data-mk="rt|${label}|Total" data-mv="${list.reduce((t,p)=>t+estAt(p,monthEnd(S.month)),0)}"><span class="mval">${n0(list.reduce((t,p)=>t+estAt(p,monthEnd(S.month)),0))}</span></td><td class="num">${n0(A.est)}</td><td class="num">${sgn(A.est-A.budget)}</td><td></td><td class="num">${n0(A.tot)}</td><td class="num">${n0(A.tot/A.est*100)}%</td></tr></tbody></table></div>`;
+  return `<div class="table-wrap"><table><thead><tr><th>${label}</th><th>Budget</th><th>${monthSel()}</th><th>Latest</th><th>Yield EXP<span class="mk" title="Change 8 from the feedback">8</span><span class="f">t/fed · latest ÷ EXP area</span></th><th>vs budget</th><th class="c">Status</th><th>Raw PK actual</th><th>Actual t/fed<span class="f">Raw PK ÷ total area</span></th><th>% of est.</th></tr></thead>
+   <tbody>${body}<tr class="tot"><td>Total</td><td class="num">${n0(A.budget)}</td><td class="num mcell" data-mk="rt|${label}|Total" data-mv="${list.reduce((t,p)=>t+estAt(p,monthEnd(S.month)),0)}"><span class="mval">${n0(list.reduce((t,p)=>t+estAt(p,monthEnd(S.month)),0))}</span></td><td class="num">${n0(A.est)}</td><td class="num">${yExp(list)}</td><td class="num">${sgn(A.est-A.budget)}</td><td></td><td class="num">${n0(A.tot)}</td><td class="num">${yAct(list)}</td><td class="num">${n0(A.tot/A.est*100)}%</td></tr></tbody></table></div>`;
 }
 
 function viewSum(){
