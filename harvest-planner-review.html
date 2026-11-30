@@ -588,7 +588,7 @@ body:has(.vas-bar) .page{padding-bottom:88px}body:has(.vas-bar){padding-bottom:7
 /* 5: filters stay together */
 .fgrp{display:inline-flex;align-items:center;gap:8px;flex-wrap:nowrap}.filterbar .lbl,#qCount{white-space:nowrap}
 .fx{display:contents}
-@media (max-width:900px){.fx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center;width:100%}.fx .spacer{display:none}.fx .fgrp{display:contents}.fx .sel,.fx .qwrap,.fx .search{width:100%;max-width:none;box-sizing:border-box}.fx #qCount{grid-column:1/-1;margin-top:-4px}}
+@media (max-width:900px){.fx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center;width:100%}.fx .spacer{display:none}.fx .fgrp{display:contents}.fx .sel,.fx .qwrap,.fx .search{width:100%;max-width:none;box-sizing:border-box}.fx .qwrap{grid-column:1/-1}.fx #qCount{grid-column:1/-1;margin-top:-4px}}
 @media (min-width:1200px){.filterbar{flex-wrap:nowrap}.filterbar .search{width:150px}.filterbar .chip{padding:5px 10px}}
 /* 6: tap targets */
 .bdx{position:relative}.bdx::after{content:'';position:absolute;left:-8px;right:-8px;top:-12px;bottom:-12px}
