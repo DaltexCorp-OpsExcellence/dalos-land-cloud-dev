@@ -587,6 +587,8 @@ body:has(.vas-bar) .page{padding-bottom:88px}body:has(.vas-bar){padding-bottom:7
 .tf1{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15}.tfc{font-size:10px;color:var(--text3);font-family:var(--font-body,inherit);font-weight:600}.tfc.u{color:var(--amber,#b7791f)}
 /* 5: filters stay together */
 .fgrp{display:inline-flex;align-items:center;gap:8px;flex-wrap:nowrap}.filterbar .lbl,#qCount{white-space:nowrap}
+.fx{display:contents}
+@media (max-width:900px){.fx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center;width:100%}.fx .spacer{display:none}.fx .fgrp{display:contents}.fx .sel,.fx .qwrap,.fx .search{width:100%;max-width:none;box-sizing:border-box}.fx #qCount{grid-column:1/-1;margin-top:-4px}}
 @media (min-width:1200px){.filterbar{flex-wrap:nowrap}.filterbar .search{width:150px}.filterbar .chip{padding:5px 10px}}
 /* 6: tap targets */
 .bdx{position:relative}.bdx::after{content:'';position:absolute;left:-8px;right:-8px;top:-12px;bottom:-12px}
@@ -640,12 +642,12 @@ body.nomk .mk{display:none}
     </div>
     <div class="filterbar">
       <span class="lbl">Farm</span><span id="farmChips" style="display:contents"></span>
-      <span class="fgrp"><span class="lbl">Type</span>
+      <span class="fx"><span class="fgrp"><span class="lbl">Type</span>
       <select class="sel" id="typeSel" aria-label="Type"></select>
       <span class="qwrap"><input class="search" id="q" placeholder="Search plot or variety" aria-label="Search"><button class="qclr" id="qClr" aria-label="Clear search" hidden>×</button></span><span class="calc" id="qCount" style="font-size:12px"></span></span>
       <div class="spacer"></div>
       <span class="fgrp"><span class="lbl">Changes since</span>
-      <select class="sel" id="since" aria-label="Changes since week"></select></span>
+      <select class="sel" id="since" aria-label="Changes since week"></select></span></span>
     </div>
     <div class="page" id="page"></div>
   </div>
