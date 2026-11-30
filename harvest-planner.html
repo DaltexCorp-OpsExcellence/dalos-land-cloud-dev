@@ -566,6 +566,47 @@ body:has(#modalRoot .bkovl) .toast.err+.toast.err{top:auto;bottom:calc(var(--bk-
 .hp-ro .dayin{border-bottom-color:transparent!important;cursor:default}
 .hp-ro .wdate,.hp-ro .wnote{pointer-events:none;opacity:.8}
 .ro-pill{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--accent-bg,#eef4ef);color:var(--accent,#2b5c3f);border:1px solid color-mix(in srgb,var(--accent,#2b5c3f) 30%,transparent)}
+
+/* ===== 2026-11-30 UI review (Ibrahim + Pixel) ===== */
+/* 1: plan/summary KPI boxes — centred, bigger numbers, equal heights, sub-line max 2 lines (Present mode .pk / .pest untouched) */
+body:not(.present) .page > .kpis .kpi,body:not(.present) .page .kpis:not(.pk) .kpi{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 12px;gap:2px}
+body:not(.present) .page .kpis:not(.pk) .kpi .v{font-size:clamp(26px,calc(26px + (100vw - 1280px) * .025),30px);font-weight:700;line-height:1.15}
+body:not(.present) .page .kpis:not(.pk) .kpi .s{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;max-width:100%}
+body:not(.present) .page .kpis:not(.pk){align-items:stretch;grid-auto-rows:1fr}
+/* staging View-as pill lives in the top bar (moved by a small script at the end; viewas.js untouched) */
+.topbar .vas-bar{position:static!important;left:auto!important;bottom:auto!important;transform:none!important;max-width:none!important;box-shadow:none!important;margin:0;order:99}
+.topbar .vas-bar *{white-space:nowrap}
+/* 3: summary tables — two-line Actual t/fed, sticky first column + scroll hint below the fit width */
+.ytf span{display:block;line-height:1.3;white-space:nowrap}.ytf span:last-child{color:var(--text3);font-size:.92em}
+.table-wrap.sumx{position:relative}
+.sumx th:first-child,.sumx td:first-child{position:sticky;left:0;z-index:2;background:var(--card)}
+.sumx thead th:first-child{z-index:4}.sumx tr.tot td:first-child{background:var(--subtot)}
+.sumx.xscroll:not(.xend){-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent)}
+.card:has(> .sumx.xscroll) > .sub::after,.card:has(.sumx.xscroll) > .sub::after{content:'  · Scroll sideways for more columns →';font-weight:600;color:var(--accent)}
+@media (max-width:1440px){.sumx th,.sumx td{padding-left:7px;padding-right:7px}}
+/* Estimates page: Summary by variety / by farm keep the first column frozen when scrolling right */
+.sg th:first-child,.sg td:first-child{position:sticky;left:0;z-index:2;background:var(--card);box-shadow:1px 0 0 var(--border)}
+.sg thead th:first-child{z-index:5}.sg tr.tot td:first-child{background:var(--subtot)}
+/* 4: TrueFruit count under the size */
+.tf1{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15}.tfc{font-size:10px;color:var(--text3);font-family:var(--font-body,inherit);font-weight:600}.tfc.u{color:var(--amber,#b7791f)}
+/* 5: filters stay together */
+.fgrp{display:inline-flex;align-items:center;gap:8px;flex-wrap:nowrap}.filterbar .lbl,#qCount{white-space:nowrap}
+.fx{display:contents}
+@media (max-width:900px){.fx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center;width:100%}.fx .spacer{display:none}.fx .fgrp{display:contents}.fx .sel,.fx .qwrap,.fx .search{width:100%;max-width:none;box-sizing:border-box}.fx .qwrap{grid-column:1/-1}.fx #qCount{grid-column:1/-1;margin-top:-4px}}
+@media (min-width:1200px){.filterbar{flex-wrap:nowrap;gap:6px}.filterbar .search{width:132px}.filterbar .chip{padding:5px 9px}.filterbar #since{max-width:170px}.filterbar #typeSel{max-width:120px}}
+/* 6: tap targets */
+@media (max-width:768px),(pointer:coarse){.pageswitch button{min-height:40px;box-sizing:border-box;display:inline-flex;align-items:center}.filterbar .chip{min-height:40px;box-sizing:border-box}}
+.mg th.bdg{background:color-mix(in srgb,var(--amber,#c98a1b) 16%,var(--card))!important;color:var(--text)}
+.bdx{all:unset;cursor:pointer;margin-left:8px;font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:10px;border:1px solid color-mix(in srgb,var(--amber,#c98a1b) 60%,transparent);text-transform:none;letter-spacing:0}
+.bdx:hover{background:color-mix(in srgb,var(--amber,#c98a1b) 20%,transparent)}
+.bdx{position:relative;display:inline-block}
+.bdx::after{content:'';position:absolute;left:50%;top:50%;width:calc(100% + 16px);min-width:44px;height:44px;min-height:44px;transform:translate(-50%,-50%)}
+.mg thead tr:first-child th.bdg{z-index:12;padding-top:11px;padding-bottom:11px}   /* band tall enough to hold the 44px Hide hit area (the scroller clips anything above it) */
+.tf1{font-family:var(--font-num);font-size:12.5px;white-space:nowrap}.tf1 small{font-size:10px;color:var(--text3)}
+.mg td:has(> .tf1),.mg th.tfh{text-align:center!important}
+.mg .dayin{width:54px;font-size:14px;font-weight:600;text-align:center;padding:4px 2px}
+.mg .dayin::placeholder{font-weight:400}
+.stack{display:flex;flex-direction:column;gap:14px}.stack .card{min-width:0}
 </style>
 
 <div class="app">
@@ -591,12 +632,12 @@ body:has(#modalRoot .bkovl) .toast.err+.toast.err{top:auto;bottom:calc(var(--bk-
     </div>
     <div class="filterbar">
       <span class="lbl">Farm</span><span id="farmChips" style="display:contents"></span>
-      <span class="lbl" style="margin-left:8px">Type</span>
+      <span class="fx"><span class="fgrp"><span class="lbl">Type</span>
       <select class="sel" id="typeSel" aria-label="Type"></select>
-      <span class="qwrap"><input class="search" id="q" placeholder="Search plot or variety" aria-label="Search"><button class="qclr" id="qClr" aria-label="Clear search" hidden>×</button></span><span class="calc" id="qCount" style="font-size:12px"></span>
+      <span class="qwrap"><input class="search" id="q" placeholder="Search plots" title="Search by plot or variety" aria-label="Search plot or variety"><button class="qclr" id="qClr" aria-label="Clear search" hidden>×</button></span><span class="calc" id="qCount" style="font-size:12px"></span></span>
       <div class="spacer"></div>
-      <span class="lbl">Changes since</span>
-      <select class="sel" id="since" aria-label="Changes since week"></select>
+      <span class="fgrp"><span class="lbl">Changes since</span>
+      <select class="sel" id="since" aria-label="Changes since week"></select></span></span>
     </div>
     <div class="page" id="page"></div>
   </div>
@@ -759,7 +800,7 @@ function agg(list,since){
 // ---------- state ----------
 const S={tab:'est',farm:'All',type:'All',q:'',since:(addDays(MEETINGS[0],1)===TODAY?MEETINGS[1]:MEETINGS[0]),group:'farm',reason:'All'};
 try{const u=JSON.parse(localStorage.getItem('hp2-ui')||'{}');S.tab=u.tab||S.tab;S.group=u.group||S.group;if(MEETINGS.includes(u.since))S.since=u.since;
-  S.farm=u.farm||'All';S.type=u.type||'All';S.days=u.days||7;S.wk=0;S.off=0;S.bd=!!u.bd;S.howto=!!u.howto}catch(e){}
+  S.farm=u.farm||'All';S.type=u.type||'All';S.days=u.days||7;S.wk=0;S.off=0;S.bd=false;S.howto=!!u.howto}catch(e){}
 const saveUI=()=>{try{localStorage.setItem('hp2-ui',JSON.stringify({tab:S.tab,group:S.group,since:S.since,farm:S.farm,type:S.type,days:S.days,wk:S.wk,howto:S.howto,bd:S.bd}))}catch(e){}};
 const FARMS=['All',...new Set(PLOTS.map(p=>p.farm))];
 const TYPES=['All',...new Set(PLOTS.map(p=>p.type))];
@@ -867,11 +908,11 @@ document.addEventListener('mouseover',e=>{
 function kpis(list){
   const a=agg(list,S.since);const d=a.est-a.budget;
   return `<div class="kpis">
-   <div class="kpi"><div class="k">Area · EXP</div><div class="v">${n0(a.area)} <span style="font-size:13px;color:var(--text3)">fed</span></div><div class="s">${n0(a.parea)} fed EXP · ${n0(a.area-a.parea)} fed WIP · ${a.plots} plots</div></div>
-   <div class="kpi"><div class="k">Budget</div><div class="v">${a.budget?n0(a.budget)+' t':'–'}</div><div class="s">${a.budget?n1(a.budget/a.area)+' t/fed':'not set yet'}</div></div>
+   <div class="kpi"><div class="k">EXP area</div><div class="v">${n0(a.parea)} <span style="font-size:13px;color:var(--text3)">fed</span></div><div class="s">Total ${n0(a.area)} fed · WIP ${n0(a.area-a.parea)} fed · ${a.plots} plots</div></div>
+   <div class="kpi"><div class="k">Budget · Raw PK</div><div class="v">${a.budget?n0(a.budget)+' t':'–'}</div><div class="s">${a.budget?n1(a.budget/a.area)+' t/fed':'not set yet'}</div></div>
    <div class="kpi hl"><div class="k">Latest estimate</div><div class="v">${a.est?n0(a.est)+' t':'–'}</div><div class="s">${a.est&&a.budget?`<span class="${d>=0?'pos':'neg'}">${sgn(d)} t vs budget (${sgn(d/a.budget*100,n1)}%)</span>`:a.est?'no budget yet':'no estimates yet'}</div></div>
    <div class="kpi"><div class="k">Moved since ${sinceLbl()}</div><div class="v ${a.est-a.prev>=0?'pos':'neg'}">${sgn(a.est-a.prev)} t</div><div class="s">${a.nNew} plot changes</div></div>
-   <div class="kpi"><div class="k">Raw PK harvested</div><div class="v">${n0(a.tot)} t</div><div class="s">+ ${n0(a.local)} field sorting &amp; local farm sales, ${n0(a.culls)} farm waste (not counted)</div></div>
+   <div class="kpi"><div class="k">Raw PK harvested</div><div class="v">${n0(a.tot)} t</div><div class="s" title="Not counted against the estimate">+ ${n0(a.local)} t sorting &amp; local sales · ${n0(a.culls)} t waste, not counted</div></div>
    <div class="kpi"><div class="k">Remaining</div><div class="v">${n0(a.rem)} t</div><div class="s">${a.est?n0(a.tot/a.est*100)+'% of estimate harvested':'needs an estimate'}</div></div>
   </div>`;
 }
@@ -1107,14 +1148,14 @@ function viewEst(part){
     <span class="lbl" style="margin-left:6px">Plan days</span>
     <div class="seg"><button data-wk="-1" aria-label="Previous week" title="Previous week">‹ Week</button><span class="segtxt" data-win>${winOf(S.off||0,days.length).label}</span><button data-wk="1" aria-label="Next week" title="Next week">Week ›</button></div><button class="btn sm" data-wk="0" ${(S.off||0)===0?'disabled':''}>Today</button>
     <div class="seg"><button data-days="7" class="${(S.days||7)===7?'on':''}">7 d</button><button data-days="14" class="${S.days===14?'on':''}">14 d</button></div>
-    <button class="btn sm ${S.bd?'on':''}" data-bdtoggle aria-pressed="${S.bd?'true':'false'}" title="Show or hide the extra budget-sheet columns (trees, total plan, export plan, local sales, sorting %, plan yield)">Budget details ${S.bd?'▾':'▸'}</button>
+    <button class="btn sm ${S.bd?'on':''}" data-bdtoggle aria-pressed="${S.bd?'true':'false'}" title="Show or hide the extra budget-sheet columns (trees, total plan, export plan, local sales, sorting %, plan yield)">${S.bd?'Hide budget details ▾':'Show budget details ▸'}</button>
     <span class="spacer"></span><span class="btnpair"><button class="btn sm" data-windows>Harvest windows</button>${window.HP2Bulk&&HP2Bulk.can()?'<button class="btn sm" data-bulkplan title="Download a plan template and upload it filled in (admins, power users, agronomy admins)">Upload plan ↑</button>':''}<button class="btn sm pri" data-logharvest>+ Log harvest</button></span>
     <details class="howto" ${S.howto?'open':''}><summary>How this works</summary><p class="hint">Left: the estimate per plot. Click it to update by tonnes or t/fed; every change is saved with who, when and why (<b style="color:var(--amber)">● updates</b> = since the selected week). Right: Raw PK tonnes per day. Past days show the <b>actual</b> from the harvest log with the plan under it (green = above plan, red = below). Click a past day to enter or correct a plot's harvest, use <b>+ actual</b> under today, or <b>Log harvest</b> to enter a whole farm's day at once. Today and later are plan inputs: leave a cell blank for no plan; type 0 for a planned zero. Planners can also paste a block of cells copied from a spreadsheet into a plan cell: it fills right and down from that cell, shows a preview first, and is saved as one upload you can undo. The Plan check columns cover the whole season, not just the days shown: <b>Actual so far</b> is all Raw PK harvested against all plan up to today, <b>Plan ahead</b> is all plan from today to the season end, and <b>Left after plan</b> = remaining − plan ahead; red means the plan is more than the estimate. Hover Raw PK actual for everything picked by category.</p></details>
   </div>
   ${dateRail(days)}
   <div class="table-wrap mg"><table>
-    <thead><tr><th class="grpcol stk">Plot</th><th class="grpcol stk2">Estimate</th><th class="grpcol" colspan="${4+(S.bd?7:0)}">Yield, budget &amp; size</th><th class="grpcol" colspan="2">Actual (harvest log)</th><th class="grpcol daystart" colspan="${days.length}">Raw PK t per day · actual (past) · plan (today on)</th><th class="grpcol daystart" colspan="3">Plan check</th></tr>
-    <tr><th class="stk" style="text-align:left">${S.group==='farm'?'Plot · variety':'Plot · farm'}</th><th class="stk2">Latest t<span class="f">Raw PK</span></th><th>t/fed<span class="f">= est ÷ area</span></th><th>Budget t<span class="f">Raw PK</span></th><th>vs budget</th>${S.bd?BDH.map((h,i)=>`<th class="bdc${i===0?' bdstart':''}">${h[0]}<span class="f" ${/[\u0600-\u06FF]/.test(h[1])?'lang="ar"':''}>${h[1]}</span></th>`).join(''):''}<th>TrueFruit<span class="f">latest scan · peak count</span></th>
+    <thead><tr><th class="grpcol stk">Plot</th><th class="grpcol stk2">Estimate</th><th class="grpcol" colspan="3">Yield &amp; budget</th>${S.bd?'<th class="grpcol bdg" colspan="7">Budget details · from the budget sheet <button class="bdx" data-bdtoggle title="Hide the budget details columns">Hide ✕</button></th>':''}<th class="grpcol">Size</th><th class="grpcol" colspan="2">Actual (harvest log)</th><th class="grpcol daystart" colspan="${days.length}">Raw PK t per day · actual (past) · plan (today on)</th><th class="grpcol daystart" colspan="3">Plan check</th></tr>
+    <tr><th class="stk" style="text-align:left">${S.group==='farm'?'Plot · variety':'Plot · farm'}</th><th class="stk2">Latest t<span class="f">Raw PK</span></th><th>t/fed<span class="f">= est ÷ area</span></th><th>Budget t<span class="f">Raw PK</span></th><th>vs budget</th>${S.bd?BDH.map((h,i)=>`<th class="bdc${i===0?' bdstart':''}">${h[0]}<span class="f" ${/[\u0600-\u06FF]/.test(h[1])?'lang="ar"':''}>${h[1]}</span></th>`).join(''):''}<th class="c tfh">TrueFruit<span class="f">latest scan · avg size · count</span></th>
     <th>Raw PK actual<span class="f">to packhouse</span></th><th>Remaining<span class="f">= est − Raw PK actual</span></th>
     ${days.map((d,i)=>{const t=new Date(d+'T00:00:00Z');return `<th class="day dcol ${i===0?'daystart':''} ${wkCls(d)}">${t.toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'})}<span class="dd">${fmtD(d)}</span></th>`}).join('')}
     <th class="daystart">Actual so far<span class="f">season to date · vs plan</span></th><th>Plan ahead<span class="f">today to season end, not yet harvested</span></th><th>Left after plan<span class="f">= remaining − plan ahead</span></th></tr></thead>
@@ -1149,6 +1190,9 @@ document.addEventListener('change',e=>{if(RO)return;const i=e.target.closest('[d
 function keepScroll(fn){const w=document.querySelector('.mg,#pgrid');const y=scrollY,sx=w?.scrollLeft,sy=w?.scrollTop;fn();scrollTo(0,y);
   const w2=document.querySelector('.mg,#pgrid');if(w2){w2.scrollLeft=sx||0;w2.scrollTop=sy||0}}
 
+/* actual yield columns — Raw PK actual of EXP plots ÷ EXP area, and Raw PK actual ÷ total area */
+const yExp=ps=>{let t=0,a=0;ps.forEach(p=>{if(productive(p)){t+=total(p);a+=p.area}});return a?n1(t/a):'–'};
+const yAct=ps=>{let t=0,a=0;ps.forEach(p=>{t+=total(p);a+=p.area});return a?n1(t/a):'–'};
 function rollTable(keyFn,label,list,extraCol){
   const g={};list.forEach(p=>(g[keyFn(p)]=g[keyFn(p)]||[]).push(p));
   const ent=Object.entries(g).sort((a,b)=>agg(b[1],S.since).est-agg(a[1],S.since).est);
@@ -1156,10 +1200,10 @@ function rollTable(keyFn,label,list,extraCol){
     return `<tr><td class="vname">${esc(k)}${extraCol?` <span class="calc" style="font-weight:400">${esc(extraCol(ps))}</span><br>${winChip(k)}`:''}</td><td class="num">${n0(a.budget)}</td><td class="num calc mcell" data-mk="rt|${label}|${esc(k)}" data-mv="${ps.reduce((t,p)=>t+estAt(p,monthEnd(S.month)),0)}"><span class="mval">${n0(ps.reduce((t,p)=>t+estAt(p,monthEnd(S.month)),0))}</span></td>
       <td class="num"><div class="estcell"><span class="bslot">${gbadge(k,ps)}</span><b style="color:var(--text)">${n0(a.est)}</b></div></td>${a.budget&&a.est?`<td class="num ${d>0.5?'pos':d<-0.5?'neg':''}">${sgn(d)}</td>
       <td class="c"><span class="pill ${d>0.5?'p':'np'}" style="${d<-0.5?'background:var(--red-bg);color:var(--red)':''}">${d>0.5?'Surplus':d<-0.5?'Deficit':'On budget'}</span></td>`:'<td class="num calc">–</td><td class="c"></td>'}
-      <td class="num">${n0(a.tot)}</td><td class="num">${n0(a.tot/a.est*100)}%</td></tr>`}).join('');
+      <td class="num">${n0(a.tot)}</td><td class="num ytf"><span>EXP ${yExp(ps)}</span><span>total ${yAct(ps)}</span></td><td class="num">${n0(a.tot/a.est*100)}%</td></tr>`}).join('');
   const A=agg(list,S.since);
-  return `<div class="table-wrap"><table><thead><tr><th>${label}</th><th>Budget</th><th>${monthSel()}</th><th>Latest</th><th>vs budget</th><th class="c">Status</th><th>Raw PK actual</th><th>% of est.</th></tr></thead>
-   <tbody>${body}<tr class="tot"><td>Total</td><td class="num">${n0(A.budget)}</td><td class="num mcell" data-mk="rt|${label}|Total" data-mv="${list.reduce((t,p)=>t+estAt(p,monthEnd(S.month)),0)}"><span class="mval">${n0(list.reduce((t,p)=>t+estAt(p,monthEnd(S.month)),0))}</span></td><td class="num">${n0(A.est)}</td><td class="num">${sgn(A.est-A.budget)}</td><td></td><td class="num">${n0(A.tot)}</td><td class="num">${n0(A.tot/A.est*100)}%</td></tr></tbody></table></div>`;
+  return `<div class="table-wrap sumx"><table><thead><tr><th>${label}</th><th>Budget</th><th>${monthSel()}</th><th>Latest</th><th>vs budget</th><th class="c">Status</th><th>Raw PK actual</th><th>Actual t/fed<span class="f">EXP area · total area</span></th><th>% of est.</th></tr></thead>
+   <tbody>${body}<tr class="tot"><td>Total</td><td class="num">${n0(A.budget)}</td><td class="num mcell" data-mk="rt|${label}|Total" data-mv="${list.reduce((t,p)=>t+estAt(p,monthEnd(S.month)),0)}"><span class="mval">${n0(list.reduce((t,p)=>t+estAt(p,monthEnd(S.month)),0))}</span></td><td class="num">${n0(A.est)}</td><td class="num">${sgn(A.est-A.budget)}</td><td></td><td class="num">${n0(A.tot)}</td><td class="num ytf"><span>EXP ${yExp(list)}</span><span>total ${yAct(list)}</span></td><td class="num">${n0(A.tot/A.est*100)}%</td></tr></tbody></table></div>`;
 }
 
 function viewSum(){
@@ -1171,13 +1215,15 @@ function viewSum(){
   const snapRows=ent.map(([k,ps])=>{const vals=snaps.map(d=>ps.reduce((s,p)=>s+estAt(p,d),0));
     return `<tr><td class="vname">${esc(k)}</td><td class="num calc">${n0(agg(ps).budget)}</td>${vals.map((v,i)=>{const ch=i&&Math.abs(v-vals[i-1])>0.5;
       return `<td class="num" style="${ch?'background:var(--amber-bg);color:var(--text)':''}">${n0(v)}</td>`}).join('')}</tr>`}).join('');
+  const tv=snaps.map(d=>list.reduce((s,p)=>s+estAt(p,d),0));
+  const snapTot=`<tr class="tot"><td>Total</td><td class="num">${n0(agg(list).budget)}</td>${tv.map(v=>`<td class="num">${n0(v)}</td>`).join('')}</tr>`;
   const typeOf=ps=>ps[0].type;
-  return kpis(list)+`<div class="grid2">
+  return kpis(list)+`<div class="stack">
    <div class="card"><h2>By variety</h2><div class="sub">Budget, the estimate as of the month you pick, and the latest, summed from plots. Hover an <b style="color:var(--amber)">● updates</b> badge to see what moved.</div>${rollTable(p=>p.variety,'Variety',list,typeOf)}</div>
    <div class="card"><h2>By farm</h2><div class="sub">Same totals, rolled up by farm.</div>${rollTable(p=>p.farm,'Farm',list)}</div>
   </div>
   <div class="card"><h2>Estimate snapshots</h2><div class="sub">Estimate per variety as it stood each week, taken from the change history. This replaces copying the totals into dated columns by hand. Shaded cells changed that week.</div>
-   <div class="table-wrap"><table><thead><tr><th>Variety</th><th>Budget</th>${snaps.map(d=>`<th>${d===TODAY?'Today':fmtD(d)}</th>`).join('')}</tr></thead><tbody>${snapRows}</tbody></table></div></div>`;
+   <div class="table-wrap sumx"><table><thead><tr><th>Variety</th><th>Budget</th>${snaps.map(d=>`<th>${d===TODAY?'Today':fmtD(d)}</th>`).join('')}</tr></thead><tbody>${snapRows}${snapTot}</tbody></table></div></div>`;
 }
 
 function allChanges(list,from,to=TODAY){
@@ -1434,8 +1480,8 @@ const TF=DB.tf;
 const tf=p=>TF[p.id];
 const tfCell=p=>{const t=tf(p);if(!t)return '<span class="calc" title="No Aerobotics link for this plot">—</span>';
   const under=t[1]==='Undersize'||+t[1]<6&&t[1]!=='';
-  return `<span class="tf" title="TrueFruit scan ${fmtDY(t[2])} · avg ${t[0]} mm · peak count ${t[1]||'n/a'}"><span class="v">${n1(t[0])}<small>mm</small></span><span class="tg">${t[1]?`<span class="cnt ${t[1]==='Undersize'?'u':''}">${t[1]==='Undersize'?'Under':t[1]}</span>`:''}</span></span>`};
-const tfAgg=ps=>{let s=0,a=0;ps.forEach(p=>{const t=tf(p);if(t){s+=t[0]*p.area;a+=p.area}});return a?`<span class="tf"><span class="v">${n1(s/a)}<small>mm</small></span><span class="tg"></span></span>`:'<span class="calc">—</span>'};
+  return `<span class="tf1" title="TrueFruit scan ${fmtDY(t[2])} · avg ${t[0]} mm · most common count ${t[1]==='Undersize'?'undersize':(t[1]||'n/a')}"><span>${n1(t[0])}<small> mm</small></span>${t[1]?`<span class="tfc ${t[1]==='Undersize'?'u':''}">${t[1]==='Undersize'?'Under':'count '+esc(String(t[1]))}</span>`:''}</span>`};
+const tfAgg=ps=>{let s=0,a=0;ps.forEach(p=>{const t=tf(p);if(t){s+=t[0]*p.area;a+=p.area}});return a?`<span class="tf1"><span>${n1(s/a)}<small> mm</small></span></span>`:'<span class="calc">—</span>'};
 document.addEventListener('click',e=>{const w=e.target.closest('[data-win]');if(w){hideTip();openWindows(w.dataset.win)}if(e.target.closest('[data-windows]'))openWindows()});
 
 // ---------- "as of month" estimate (replaces the fixed Nov update column) ----------
@@ -1482,7 +1528,7 @@ function presentView(){
     const d=A.est-A.budget;
     body=`<h2 class="ph">Latest estimate ${n0(A.est)} t, ${sgn(d)} t vs budget</h2><div class="psub">${A.plots} plots · ${n0(A.area)} fed · ${n0(A.tot/A.est*100)}% harvested</div>
     <div class="pk kpis">
-      <div class="kpi"><div class="k">Budget</div><div class="v">${n0(A.budget)} t</div><div class="s">${n1(A.budget/A.area)} t/fed</div></div>
+      <div class="kpi"><div class="k">Budget · Raw PK</div><div class="v">${n0(A.budget)} t</div><div class="s">${n1(A.budget/A.area)} t/fed</div></div>
       <div class="kpi hl"><div class="k">Latest estimate</div><div class="v">${n0(A.est)} t</div><div class="s">${n1(A.est/A.area)} t/fed</div></div>
       <div class="kpi"><div class="k">Moved since ${sinceLbl()}</div><div class="v ${A.est-A.prev>=0?'pos':'neg'}">${sgn(A.est-A.prev)} t</div><div class="s">${A.nNew} plot changes</div></div>
       <div class="kpi"><div class="k">Raw PK harvested</div><div class="v">${n0(A.tot)} t</div><div class="s">+ ${n0(A.local)} field sorting &amp; local farm sales, ${n0(A.culls)} farm waste (not counted)</div></div>
@@ -1529,7 +1575,7 @@ document.addEventListener('keydown',e=>{if(!S.present||root.innerHTML||e.default
   else if(e.key==='Escape')setPresent(false)});
 /* leaving fullscreen keeps Present mode; Exit or Esc leaves it */
 /* sum rows stick under the grid header until the next sum row scrolls up: needs the header's real height */
-function setHH(){document.querySelectorAll('.table-wrap > table.sg').forEach(t=>{const w=t.parentElement;w.classList.remove('pagestick');w.classList.toggle('pagestick',innerWidth>=1100&&t.scrollWidth<=w.clientWidth+1)});document.querySelectorAll('.mg').forEach(m=>{const th=m.querySelector('thead');if(!th)return;const r1=th.rows[0]?.getBoundingClientRect().height||28;m.style.setProperty('--h1',Math.floor(r1)+'px');/* use the frozen header cell's real bottom edge (sticky cells report their stuck position, so this is right at any scroll); 1px overlap hides any seam */
+function setHH(){document.querySelectorAll('.table-wrap.sumx').forEach(w=>{const upd=()=>{const o=w.scrollWidth>w.clientWidth+2;w.classList.toggle('xscroll',o);w.classList.toggle('xend',!o||w.scrollLeft+w.clientWidth>=w.scrollWidth-2)};upd();if(!w.dataset.xs){w.dataset.xs=1;w.addEventListener('scroll',upd,{passive:true})}});document.querySelectorAll('.table-wrap > table.sg').forEach(t=>{const w=t.parentElement;w.classList.remove('pagestick');w.classList.toggle('pagestick',innerWidth>=1100&&t.scrollWidth<=w.clientWidth+1)});document.querySelectorAll('.mg').forEach(m=>{const th=m.querySelector('thead');if(!th)return;const r1=th.rows[0]?.getBoundingClientRect().height||28;m.style.setProperty('--h1',Math.floor(r1)+'px');/* use the frozen header cell's real bottom edge (sticky cells report their stuck position, so this is right at any scroll); 1px overlap hides any seam */
   const lr=th.rows[th.rows.length-1],c=lr&&[...lr.cells].find(x=>!x.classList.contains('stk')&&!x.classList.contains('stk2'))||lr?.cells[0];
   const hb=c?c.getBoundingClientRect().bottom:th.getBoundingClientRect().bottom;m.style.setProperty('--hh',Math.max(0,Math.floor(hb-m.getBoundingClientRect().top-(m.clientTop||0))-2)+'px')   /* whole pixels: half-pixel offsets left a 1px seam on 1x (non-retina) screens */})}
 addEventListener('resize',setHH);document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('mg')&&!e.target.dataset.hhOk){e.target.dataset.hhOk=1;setHH()}},true);document.addEventListener('toggle',()=>setTimeout(setHH,0),true);
@@ -1615,5 +1661,8 @@ render();
 if(window.HP2Bulk)HP2Bulk.init({SB,DB,PLOTS,PLAN,PLAN_AT,SEASON_LO,SEASON_HI,est,total,toast,errToast,modal,closeModal,
   rerender:()=>rerenderKeep(),ensureName,NAMES,paged,markOwn}).then(ok=>{if(ok&&!S.present)rerenderKeep()});
 }
+/* staging View-as pill (viewas.js, staging only) docked in the top bar so it never covers content */
+(function(){function dock(){const b=document.querySelector('body > .vas-bar'),t=document.querySelector('.topbar');if(b&&t)t.appendChild(b)}
+  new MutationObserver(dock).observe(document.body,{childList:true});dock()})();
 boot();
 </script>
