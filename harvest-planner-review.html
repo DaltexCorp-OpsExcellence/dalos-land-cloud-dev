@@ -583,6 +583,9 @@ body:has(.vas-bar) .page{padding-bottom:88px}body:has(.vas-bar){padding-bottom:7
 .sumx.xscroll:not(.xend){-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent)}
 .card:has(> .sumx.xscroll) > .sub::after,.card:has(.sumx.xscroll) > .sub::after{content:'  · Scroll sideways for more columns →';font-weight:600;color:var(--accent)}
 @media (max-width:1440px){.sumx th,.sumx td{padding-left:7px;padding-right:7px}}
+/* Estimates page: Summary by variety / by farm keep the first column frozen when scrolling right */
+.sg th:first-child,.sg td:first-child{position:sticky;left:0;z-index:2;background:var(--card);box-shadow:1px 0 0 var(--border)}
+.sg thead th:first-child{z-index:5}.sg tr.tot td:first-child{background:var(--subtot)}
 /* 4: TrueFruit count under the size */
 .tf1{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15}.tfc{font-size:10px;color:var(--text3);font-family:var(--font-body,inherit);font-weight:600}.tfc.u{color:var(--amber,#b7791f)}
 /* 5: filters stay together */
@@ -624,6 +627,7 @@ body.nomk .mk{display:none}
 <li><b>Budget card</b> says Budget · Raw PK.</li>
 <li><b>Summary tab</b>: By variety and By farm one under the other, full width.</li>
 <li><b>Estimate snapshots</b> (Summary tab) get a Total row.</li>
+<li><b>Estimates page bottom tables</b> (Summary by variety / by farm) keep the first column frozen when you scroll right.</li>
 <li><b>Summary tables</b> get an Actual t/fed column (Raw PK harvested): on EXP area and on total area, two lines in one cell.</li></ol>
 <button type="button" onclick="document.body.classList.toggle('nomk')">Show / hide numbers</button></div>
 <div class="topbar">
