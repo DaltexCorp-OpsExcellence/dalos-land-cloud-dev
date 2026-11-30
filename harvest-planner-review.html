@@ -574,7 +574,9 @@ body:not(.present) .page .kpis:not(.pk) .kpi .v{font-size:clamp(26px,calc(26px +
 body:not(.present) .page .kpis:not(.pk) .kpi .s{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;max-width:100%}
 body:not(.present) .page .kpis:not(.pk){align-items:stretch;grid-auto-rows:1fr}
 /* 2: keep page content clear of the staging-only View-as pill (viewas.js untouched) */
-body:has(.vas-bar) .page{padding-bottom:88px}body:has(.vas-bar){padding-bottom:72px}
+/* View-as pill lives in the top bar on this page (moved by a small script below; viewas.js untouched) */
+.topbar .vas-bar{position:static!important;left:auto!important;bottom:auto!important;transform:none!important;max-width:none!important;box-shadow:none!important;margin:0;order:99}
+.topbar .vas-bar *{white-space:nowrap}
 /* 3: summary tables — two-line Actual t/fed, sticky first column + scroll hint below the fit width */
 .ytf span{display:block;line-height:1.3;white-space:nowrap}.ytf span:last-child{color:var(--text3);font-size:.92em}
 .table-wrap.sumx{position:relative}
@@ -594,7 +596,7 @@ body:has(.vas-bar) .page{padding-bottom:88px}body:has(.vas-bar){padding-bottom:7
 @media (max-width:900px){.fx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center;width:100%}.fx .spacer{display:none}.fx .fgrp{display:contents}.fx .sel,.fx .qwrap,.fx .search{width:100%;max-width:none;box-sizing:border-box}.fx .qwrap{grid-column:1/-1}.fx #qCount{grid-column:1/-1;margin-top:-4px}}
 @media (min-width:1200px){.filterbar{flex-wrap:nowrap;gap:6px}.filterbar .search{width:132px}.filterbar .chip{padding:5px 9px}.filterbar #since{max-width:170px}.filterbar #typeSel{max-width:120px}}
 /* 6: tap targets */
-.bdx{position:relative}.bdx::after{content:'';position:absolute;left:-8px;right:-8px;top:-12px;bottom:-12px}
+
 @media (max-width:768px),(pointer:coarse){.pageswitch button{min-height:40px;box-sizing:border-box;display:inline-flex;align-items:center}.filterbar .chip{min-height:40px;box-sizing:border-box}}
 .mk{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#d9480f;color:#fff;font:700 10px/1 system-ui,sans-serif;margin-left:6px;vertical-align:middle;letter-spacing:0;text-transform:none}
 body.nomk .mk{display:none}
@@ -605,6 +607,9 @@ body.nomk .mk{display:none}
 .mg th.bdg{background:color-mix(in srgb,var(--amber,#c98a1b) 16%,var(--card))!important;color:var(--text)}
 .bdx{all:unset;cursor:pointer;margin-left:8px;font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:10px;border:1px solid color-mix(in srgb,var(--amber,#c98a1b) 60%,transparent);text-transform:none;letter-spacing:0}
 .bdx:hover{background:color-mix(in srgb,var(--amber,#c98a1b) 20%,transparent)}
+.bdx{position:relative;display:inline-block}
+.bdx::after{content:'';position:absolute;left:50%;top:50%;width:calc(100% + 16px);min-width:44px;height:44px;min-height:44px;transform:translate(-50%,-50%)}
+.mg thead tr:first-child th.bdg{z-index:12}
 .tf1{font-family:var(--font-num);font-size:12.5px;white-space:nowrap}.tf1 small{font-size:10px;color:var(--text3)}
 .mg td:has(> .tf1),.mg th.tfh{text-align:center!important}
 .mg .dayin{width:54px;font-size:14px;font-weight:600;text-align:center;padding:4px 2px}
@@ -1675,5 +1680,8 @@ render();
 if(window.HP2Bulk)HP2Bulk.init({SB,DB,PLOTS,PLAN,PLAN_AT,SEASON_LO,SEASON_HI,est,total,toast,errToast,modal,closeModal,
   rerender:()=>rerenderKeep(),ensureName,NAMES,paged,markOwn}).then(ok=>{if(ok&&!S.present)rerenderKeep()});
 }
+/* review page: dock the staging View-as pill in the top bar so it never covers content */
+(function(){function dock(){const b=document.querySelector('body > .vas-bar'),t=document.querySelector('.topbar');if(b&&t)t.appendChild(b)}
+  new MutationObserver(dock).observe(document.body,{childList:true});dock()})();
 boot();
 </script>
