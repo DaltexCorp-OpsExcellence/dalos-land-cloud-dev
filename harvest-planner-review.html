@@ -620,7 +620,7 @@ body.nomk .mk{display:none}
 <ol><li><b>Budget details</b> always opens hidden; the button says Show / Hide, and a "Hide ✕" button sits on the budget columns.</li>
 <li><b>TrueFruit</b> shows the size centred under its header, with the count (or "Under") in small text underneath instead of a pill.</li>
 <li><b>Plan boxes</b>: bigger, bolder, centred numbers.</li>
-<li><b>Area card</b> says Total area (the number it shows), with EXP / WIP underneath.</li>
+<li><b>Area card</b> shows EXP area as the main number, with Total and WIP area underneath.</li>
 <li><b>Budget card</b> says Budget · Raw PK.</li>
 <li><b>Summary tab</b>: By variety and By farm one under the other, full width.</li>
 <li><b>Estimate snapshots</b> (Summary tab) get a Total row.</li>
@@ -918,7 +918,7 @@ document.addEventListener('mouseover',e=>{
 function kpis(list){
   const a=agg(list,S.since);const d=a.est-a.budget;
   return `<div class="kpis">
-   <div class="kpi"><div class="k">Total area<span class="mk" title="Change 4 from the feedback">4</span></div><div class="v">${n0(a.area)} <span style="font-size:13px;color:var(--text3)">fed</span></div><div class="s">EXP ${n0(a.parea)} fed · WIP ${n0(a.area-a.parea)} fed · ${a.plots} plots</div></div>
+   <div class="kpi"><div class="k">EXP area<span class="mk" title="Change 4 from the feedback">4</span></div><div class="v">${n0(a.parea)} <span style="font-size:13px;color:var(--text3)">fed</span></div><div class="s">Total ${n0(a.area)} fed · WIP ${n0(a.area-a.parea)} fed · ${a.plots} plots</div></div>
    <div class="kpi"><div class="k">Budget · Raw PK<span class="mk" title="Change 5 from the feedback">5</span></div><div class="v">${a.budget?n0(a.budget)+' t':'–'}</div><div class="s">${a.budget?n1(a.budget/a.area)+' t/fed':'not set yet'}</div></div>
    <div class="kpi hl"><div class="k">Latest estimate</div><div class="v">${a.est?n0(a.est)+' t':'–'}</div><div class="s">${a.est&&a.budget?`<span class="${d>=0?'pos':'neg'}">${sgn(d)} t vs budget (${sgn(d/a.budget*100,n1)}%)</span>`:a.est?'no budget yet':'no estimates yet'}</div></div>
    <div class="kpi"><div class="k">Moved since ${sinceLbl()}</div><div class="v ${a.est-a.prev>=0?'pos':'neg'}">${sgn(a.est-a.prev)} t</div><div class="s">${a.nNew} plot changes</div></div>
