@@ -609,7 +609,7 @@ body.nomk .mk{display:none}
 .bdx:hover{background:color-mix(in srgb,var(--amber,#c98a1b) 20%,transparent)}
 .bdx{position:relative;display:inline-block}
 .bdx::after{content:'';position:absolute;left:50%;top:50%;width:calc(100% + 16px);min-width:44px;height:44px;min-height:44px;transform:translate(-50%,-50%)}
-.mg thead tr:first-child th.bdg{z-index:12}
+.mg thead tr:first-child th.bdg{z-index:12;padding-top:11px;padding-bottom:11px}   /* band tall enough to hold the 44px Hide hit area (the scroller clips anything above it) */
 .tf1{font-family:var(--font-num);font-size:12.5px;white-space:nowrap}.tf1 small{font-size:10px;color:var(--text3)}
 .mg td:has(> .tf1),.mg th.tfh{text-align:center!important}
 .mg .dayin{width:54px;font-size:14px;font-weight:600;text-align:center;padding:4px 2px}
