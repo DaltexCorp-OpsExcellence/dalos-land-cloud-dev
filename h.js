@@ -72,6 +72,7 @@
     too_many_rows: 'حوش كتير في إرسال واحد',
     too_many_clears: 'مسح كتير في إرسال واحد',
   };
+  const ZERO_WAS_AR = { to_packhouse_t: 'وارد', field_sorting_t: 'فرز', local_sales_t: 'محلي', waste_t: 'هالك' };
   const LOCK_NOTE = 'الإدخال ده أقدم من 7 أيام ومينفعش يتعدل من اللينك، كلّم المسؤول.';
   const NET_TITLE = 'حصلت مشكلة في الاتصال';
   const NET_TEXT = 'حاول تاني بعد شوية.';
@@ -196,7 +197,7 @@
   // ───────── state ─────────
   const S = {
     form: null, farms: [], farmId: null, lockedFarm: null, cards: [], seq: 0,
-    attempted: false, submitting: false, banner: null, submissions: [], sent: null,
+    attempted: false, submitting: false, confirming: false, banner: null, submissions: [], sent: null,
     els: null,
   };
   let loadSeq = 0;
@@ -326,11 +327,13 @@
     if (bads) r.ok = false;
     if (!blanks && !bads) {
       r.nums = nums;
-      if (r.total === 0) {
+      if (r.total === 0 && !(p && p.existing)) {
         r.ok = false;
         if (S.attempted || FIELDS.every((f) => c.touched[f])) {
           r.notes.push('مينفعش كل الأرقام تبقى صفر' + (canClr ? '. لو عايز تشيل تسجيل اليوم استخدم مسح' : ''));
         }
+      } else if (r.total === 0) {
+        r.zeroReplace = true;
       }
       const maxP = limits().max_t_per_plot_day;
       if (isNum(maxP) && r.total > maxP) { r.ok = false; r.notes.push('إجمالي الحوشة أكبر من الحد (' + fmt(maxP) + ' ط)'); }
@@ -672,6 +675,9 @@
     if (r.warn != null) {
       n.appendChild(h('div', 'note amber', 'هالك أعلى من ' + fmt(wastePct()) + '٪ (', num(Math.round(r.warn) + '%'), ' من إجمالي اليوم).'));
     }
+    if (r.zeroReplace && !sameAsExisting(c)) {
+      n.appendChild(h('div', 'note amber', 'كل الأرقام أصفار. هتستبدل الأرقام القديمة.'));
+    }
     if (sameAsExisting(c) && !c.stale) {
       n.appendChild(h('div', 'note quiet', 'نفس الأرقام المسجلة، مش هتتبعت. غيّر رقم عشان تستبدل.'));
     }
@@ -807,9 +813,9 @@
       : { kind: 'red', title: 'الإرسال ما اتمش', text: 'راجع الحوش اللي عليها علامة حمرا.' };
   }
 
-  async function onSend() {
+  async function onSend(zeroOk) {
     if (!TOKEN_RE.test(TOKEN)) { showLinkGone(); return; }
-    if (S.submitting || !S.form) return;
+    if (S.submitting || S.confirming || !S.form) return;
     const send = sendable();
     const evals = send.map((c) => ({ c, r: evalCard(c) }));
     if (!send.length || !evals.every((x) => x.c.clear || x.r.ok)) {
@@ -818,6 +824,30 @@
       else if (S.banner && S.banner.kind === 'red' && S.banner.title === 'مفيش حاجة تتبعت') S.banner = null;
       refresh();
       scrollToFirstError();
+      return;
+    }
+    // All-zero replace of an existing plot-day: one confirm per send; S.submitting stays false until OK.
+    const zeros = zeroOk === true ? [] : evals.filter((x) => !x.c.clear && x.r.zeroReplace);
+    if (zeros.length) {
+      S.confirming = true;
+      const dayN = dayNodes(S.form.day, false, false);
+      const plotLines = zeros.map(({ c }) => {
+        const p = plotOf(c.blockId);
+        const ex = p.existing;
+        const was = h('div', null, 'كان: ');
+        FIELDS.forEach((f, i) => {
+          if (i) was.appendChild(document.createTextNode(' · '));
+          add(was, [ZERO_WAS_AR[f] + ' ', num(isNum(ex[f]) ? fmt(ex[f]) : '—')]);
+        });
+        was.appendChild(document.createTextNode(' ط'));
+        return [attr(h('span', 'code plot-name', plotLabel(p)), { dir: 'ltr' }), was];
+      });
+      const body = zeros.length === 1
+        ? ['كل الأرقام اللي كتبتها أصفار. الأرقام القديمة للحوشة', plotLines[0], ['ليوم ', dayN, ' هتتمسح وتتبدل بأصفار.']]
+        : ['كل الأرقام أصفار للحوش دي:', plotLines, ['الأرقام القديمة ليوم ', dayN, ' هتتمسح وتتبدل بأصفار.']];
+      dialog({ kicker: 'تأكيد تاني', title: 'استبدال بأصفار', danger: true, ok: 'استبدل بأصفار', body },
+        () => { S.confirming = false; onSend(true); },
+        () => { S.confirming = false; });
       return;
     }
     const farm = curFarm();
