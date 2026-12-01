@@ -743,6 +743,7 @@ select.plot.bad, .qty-box.bad {
 .dialog .kicker.info { color: var(--accent); }
 .dialog h3 { font-size: 15.5px; font-weight: 600; color: var(--text); margin-block-end: 6px; line-height: 1.35; }
 .dialog p { font-size: 13px; font-weight: 500; color: var(--text2); line-height: 1.5; }
+.dialog p div { margin-block-end: 8px; }
 .dialog .plot-name {
   display: block;
   direction: ltr;
