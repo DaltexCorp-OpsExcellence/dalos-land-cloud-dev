@@ -995,6 +995,7 @@ function RegisterScreen(ctx){
     else if(chip==='replanted'){ var rids=Object.keys(chainSet); query=query.in('id', rids.length?rids:['00000000-0000-0000-0000-000000000000']); }  // both predecessor + successor, incl retired
     else {
       query=query.not('lifecycle','in',CLOSED_IN);                         // closed blocks live in their own lists
+      if(!chip) query=query.neq('lifecycle','planned');                    // Current = in the ground; planned blocks live under ◌ Planned only
       if(chip==='planned') query=query.eq('lifecycle','planned');
       if(chip==='no_cc') query=query.is('jde_cost_center_id',null).in('lifecycle',ACTIVE_LC);
       if(chip==='no_aero') query=query.is('aerobotics_area_ha',null);
@@ -1026,7 +1027,7 @@ function RegisterScreen(ctx){
       if(ctx.crop!=='all') qq=qq.eq('product_id',ctx.crop); if(farmF) qq=qq.eq('farm_code',farmF); if(varF.length) qq=qq.in('variety_id',varF); return applySearch(qq, qDeb); };
     var Z=['00000000-0000-0000-0000-000000000000'], rids=Object.keys(chainSet);
     var jobs=[
-      ['all',     cq().not('lifecycle','in',CLOSED_IN)],
+      ['all',     cq().not('lifecycle','in',CLOSED_IN).neq('lifecycle','planned')],
       ['no_cc',   cq().is('jde_cost_center_id',null).in('lifecycle',ACTIVE_LC)],
       ['no_aero', cq().is('aerobotics_area_ha',null).not('lifecycle','in',CLOSED_IN)],
       ['no_root', cq().is('rootstock_id',null).not('lifecycle','in',CLOSED_IN)],
