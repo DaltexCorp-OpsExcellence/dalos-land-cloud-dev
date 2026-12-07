@@ -963,7 +963,7 @@ var REG_BLANK='(Blanks)';
 var REG_ZERO_ID='00000000-0000-0000-0000-000000000000';
 function rnum(v){ return v==null||v===''?null:Number(v); }
 var REG_COLS=[
-  {k:'aydi', label:'Aydi', db:'aydi_block_number', sort:'aydi_block_number', key:function(b){return b.aydi_block_number;}, disp:function(b){return b.aydi_block_number;}},
+  {k:'aydi', label:'Plot#', db:'aydi_block_number', sort:'aydi_block_number', key:function(b){return b.aydi_block_number;}, disp:function(b){return b.aydi_block_number;}},
   {k:'crop', label:'Crop', db:'product_id', sort:'product_id', key:function(b){return b.product_id;}, disp:function(b){return b.product_id;}},
   {k:'farm', label:'Farm', db:'farm_code', sort:'farms(name)', key:function(b){return b.farm_code;}, disp:function(b){return (b.farms&&b.farms.name)||b.farm_code;}},
   {k:'variety', label:'Variety', db:'variety_id', sort:'varieties(name)', key:function(b){return b.variety_id;}, disp:function(b){return b.varieties&&b.varieties.name;}},
