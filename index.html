@@ -224,6 +224,66 @@ tr:last-child td{border-bottom:none}
   .vf-list{max-height:50vh}
 }
 .pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:12px;color:var(--text3)}
+/* Block Register column filters (sheet-style funnel on every header) */
+.reg-scroll thead th.colf-th{padding:0;white-space:nowrap}
+.colf-th-in{display:flex;align-items:center;gap:4px;padding:7px 6px 7px 12px}
+.colf-th.r .colf-th-in{justify-content:flex-end}
+.colf-btn{flex:none;width:22px;height:22px;border-radius:5px;border:1px solid transparent;background:none;color:var(--text3);display:inline-flex;align-items:center;justify-content:center;opacity:.5;padding:0;transition:.12s;position:relative}
+.colf-btn::after{content:"";position:absolute;inset:-6px}
+.colf-btn svg{width:12px;height:12px}
+.colf-th:hover .colf-btn,.colf-btn:focus-visible{opacity:1;border-color:var(--border2);background:#fff}
+.reg-scroll thead th.colf-th.on{background:color-mix(in srgb,var(--accent2) 9%,#fff)}
+.colf-th.on>.colf-th-in>span:first-child{color:var(--accent)}
+.colf-th.on .colf-btn{opacity:1;background:var(--accent);border-color:var(--accent);color:#fff}
+.colf-th.open .colf-btn{opacity:1;border-color:var(--accent);color:var(--accent);background:#fff}
+.colf-th.on.open .colf-btn{background:var(--accent);color:#fff}
+.colf-sortmark{font-size:10px;color:var(--accent)}
+.colf-pop{position:fixed;z-index:45;background:#fff;border:1px solid var(--border2);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.16);display:flex;flex-direction:column;overflow:hidden;font-size:13px}
+.colf-title{padding:9px 12px 6px;font-size:12px;font-weight:600;color:var(--text);border-bottom:1px solid var(--border)}
+.colf-title span{font-weight:400;color:var(--text3)}
+.colf-sec{padding:4px 0;border-bottom:1px solid var(--border);flex:none}
+.colf-note{padding:8px 12px;font-size:11.5px;color:var(--text3)}
+.colf-item{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;padding:7px 12px;font-size:13px;color:var(--text);text-align:left}
+.colf-item:hover{background:var(--bg2)}
+.colf-item.sel{color:var(--accent);font-weight:600}
+.colf-item .ic{width:16px;text-align:center;color:var(--text3);font-size:12px}
+.colf-h{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);font-weight:600;padding:8px 12px 4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.colf-h button{border:0;background:none;color:var(--accent);font-size:12px;font-weight:500;text-transform:none;letter-spacing:0;padding:2px}
+.colf-in{border:1px solid var(--border2);border-radius:6px;padding:6px 8px;font-size:13px;background:#fff;color:var(--text);width:100%}
+.colf-in:focus{outline:none;border-color:var(--accent)}
+.colf-cond{display:flex;flex-direction:column;gap:6px;padding:2px 12px 8px}
+.colf-two{display:flex;gap:6px;align-items:center}.colf-two span{font-size:12px;color:var(--text3)}
+.colf-vals{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+.colf-search{margin:2px 12px 4px;width:calc(100% - 24px)}
+.colf-list{overflow-y:auto;max-height:240px;min-height:60px;padding:2px 0 4px;flex:1 1 auto}
+.colf-row{display:flex;align-items:center;gap:9px;padding:5px 12px;color:var(--text);cursor:pointer;min-height:30px}
+.colf-row:hover{background:var(--bg2)}
+.colf-row input{accent-color:var(--accent);width:15px;height:15px;margin:0;flex:none}
+.colf-row .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.colf-row .n{margin-left:auto;font-family:var(--font-mono);font-size:11px;color:var(--text3);padding-left:8px}
+.colf-row.blank .v{font-style:italic;color:var(--text2)}
+.colf-row.hid{opacity:.45}
+.colf-empty{padding:10px 12px;font-size:12px;color:var(--text3)}
+.colf-foot{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--border);align-items:center;flex:none}
+.colf-rm{border:0;background:none;color:var(--text3);font-size:12px;padding:2px}
+.colf-rm:hover{color:var(--red)}
+.colf-strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 10px}
+.colf-strip .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);font-weight:600;margin-right:2px}
+.colf-pill{display:inline-flex;align-items:center;border:1px solid var(--accent2);background:color-mix(in srgb,var(--accent2) 10%,#fff);color:var(--accent);border-radius:20px;font-size:12px;max-width:100%}
+.colf-pill-txt{border:0;background:none;color:inherit;font-size:12px;padding:3px 2px 3px 10px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:360px}
+.colf-pill-txt b{font-weight:600}
+.colf-pill-x{border:0;background:none;color:var(--accent);width:24px;height:24px;border-radius:50%;font-size:11px;line-height:1;margin-right:2px}
+.colf-pill-x:hover{background:color-mix(in srgb,var(--accent2) 22%,transparent)}
+.colf-clear{border:0;background:none;color:var(--accent);font-size:12px;font-weight:500;padding:3px 6px}
+.colf-res{margin-left:auto;font-size:13px;color:var(--text2)}
+.colf-res b{font-family:var(--font-mono);font-weight:500}
+@media (max-width:767px){
+  .colf-btn{width:28px;height:28px}
+  .colf-row{min-height:44px}.colf-row input{width:18px;height:18px}
+  .colf-foot .btn{min-height:44px;padding:0 18px}
+  .colf-list{max-height:40vh}
+  .colf-res{margin-left:0;width:100%}
+}
 tr.rowlink{cursor:pointer}
 /* Block Register: the table scrolls inside its own box so the header row can stay pinned */
 .reg-scroll{max-height:calc(100vh - 250px);min-height:320px;overflow:auto}
@@ -889,42 +949,184 @@ function applySearch(q, text){ var f=regSearchOr(text); return f?q.or(f):q; }
 // Crop bar: toggle .at-end on its wrapper so the right-edge fade hides when there's nothing more to scroll.
 function lcCropFade(el){ if(!el||!el.parentNode) return; el.parentNode.classList.toggle('at-end', el.scrollLeft+el.clientWidth>=el.scrollWidth-2); }
 
-// Variety multi-select for the Block Register toolbar. `applied` (ids) is owned by the parent and
-// drives queries; `draft` lives only while the panel is open — ticking boxes never refilters.
-// Apply commits draft → parent; Cancel / Escape / outside click discard it.
-function VarietyFilter(p){
-  var o=useState(false); var open=o[0],setOpen=o[1];
-  var dr=useState([]); var draft=dr[0],setDraft=dr[1];
+/* ── Block Register column filters (sheet-style) ──
+   Every header has a funnel: Sort + "Filter by values" (checklist with counts, (Blanks)) and, on number
+   columns, "Filter by condition". Filters apply to the WHOLE register: they are translated to PostgREST
+   filters on farm_blocks (base() → list, chip counts, export), so paging/counts follow them.
+   Value lists + counts come from one paged fetch of the crop's blocks (the "facet"), evaluated in the
+   browser against the chip, the search and the OTHER column filters (Excel-style narrowing).
+   A filter is stored as {mode:'in'|'ex', vals:[display strings], cond, db:{...}}: 'ex' (all except …)
+   when fewer values were unticked than ticked. db holds the database keys resolved at OK time, so a
+   crop switch never needs the old facet. Aerobotics columns are not farm_blocks columns: they resolve
+   to a block-id list (citrus only, so the list stays short). */
+var REG_BLANK='(Blanks)';
+var REG_ZERO_ID='00000000-0000-0000-0000-000000000000';
+function rnum(v){ return v==null||v===''?null:Number(v); }
+var REG_COLS=[
+  {k:'aydi', label:'Aydi', db:'aydi_block_number', sort:'aydi_block_number', key:function(b){return b.aydi_block_number;}, disp:function(b){return b.aydi_block_number;}},
+  {k:'crop', label:'Crop', db:'product_id', sort:'product_id', key:function(b){return b.product_id;}, disp:function(b){return b.product_id;}},
+  {k:'farm', label:'Farm', db:'farm_code', sort:'farms(name)', key:function(b){return b.farm_code;}, disp:function(b){return (b.farms&&b.farms.name)||b.farm_code;}},
+  {k:'variety', label:'Variety', db:'variety_id', sort:'varieties(name)', key:function(b){return b.variety_id;}, disp:function(b){return b.varieties&&b.varieties.name;}},
+  {k:'breeder', label:'Breeder', db:'variety_id', sort:null, key:function(b){return b.variety_id;}, disp:function(b){return b.varieties&&b.varieties.breeders&&b.varieties.breeders.name;}},
+  {k:'rootstock', label:'Rootstock', db:'rootstock_id', sort:'farm_rootstocks(name)', key:function(b){return b.rootstock_id;}, disp:function(b){return b.farm_rootstocks&&b.farm_rootstocks.name;}},
+  {k:'py', label:'Planting yr', num:1, db:'planting_year', sort:'planting_year', key:function(b){return b.planting_year;}, val:function(b){return rnum(b.planting_year);}},
+  {k:'tot', label:'Total fed', num:1, db:'total_area_fed', sort:'total_area_fed', key:function(b){return b.total_area_fed;}, val:function(b){return rnum(b.total_area_fed);}},
+  {k:'pl', label:'Planted fed', num:1, db:'planted_area_fed', sort:'planted_area_fed', key:function(b){return b.planted_area_fed;}, val:function(b){return rnum(b.planted_area_fed);}},
+  {k:'last', label:'Last season', right:1, custom:'last', sort:'last_producing_season', disp:function(b){return b.lifecycle==='EXP'?'On':(b.last_producing_season==null?null:String(b.last_producing_season));}},
+  {k:'aha', label:'Aero ha', num:1, db:'aerobotics_area_ha', sort:'aerobotics_area_ha', key:function(b){return b.aerobotics_area_ha;}, val:function(b){return rnum(b.aerobotics_area_ha);}},
+  {k:'cc', label:'Cost ctr', right:1, db:'jde_cost_center_id', sort:'jde_cost_center_id', key:function(b){return b.jde_cost_center_id;}, disp:function(b){return b.jde_cost_center_id;}},
+  {k:'lc', label:'Status', db:'lifecycle', sort:'lifecycle', key:function(b){return b.lifecycle;}, disp:function(b){return lcLabel(b.lifecycle);}},
+  {k:'a_m', label:'Size now', aero:1, num:1, val:function(b,a){return a&&a.m!=null?Math.round(a.m*10)/10:null;}},
+  {k:'a_col', label:'Coloured (st 5+)', aero:1, num:1, val:function(b,a){return a&&a.col5!=null?Math.round(a.col5):null;}},
+  {k:'a_clean', label:'Clean (≤ slight)', aero:1, num:1, val:function(b,a){return a&&a.clean!=null?Math.round(a.clean):null;}},
+  {k:'a_peak', label:'Harvest count (fcst)', aero:1, disp:function(b,a){return a&&a.peak?a.peak.label:null;}},
+  {k:'a_fcst', label:'Harvest size forecast', aero:1, num:1, val:function(b,a){return a&&a.fms!=null?Math.round(a.fms*10)/10:null;}}
+];
+function regCol(k){ for(var i=0;i<REG_COLS.length;i++) if(REG_COLS[i].k===k) return REG_COLS[i]; return null; }
+// display string used by the value checklist ('(Blanks)' for empty)
+function regDisp(c,b,a){ var v=c.num?c.val(b,a):c.disp(b,a); return (v==null||v==='')?REG_BLANK:String(v); }
+function regIsOn(f){ return !!(f&&(f.mode||(f.cond&&f.cond.op))); }
+function regCondOk(cond,v){ if(!cond||!cond.op) return true; var e=(v==null);
+  if(cond.op==='empty') return e; if(cond.op==='nempty') return !e; if(e) return false;
+  var a=Number(cond.a), z=Number(cond.b);
+  return cond.op==='eq'?v===a:cond.op==='ge'?v>=a:cond.op==='le'?v<=a:cond.op==='bt'?(v>=Math.min(a,z)&&v<=Math.max(a,z)):true; }
+function regCondValid(cond){ if(!cond||!cond.op) return false; if(cond.op==='empty'||cond.op==='nempty') return true;
+  if(cond.a===''||isNaN(Number(cond.a))) return false; if(cond.op==='bt'&&(cond.b===''||isNaN(Number(cond.b)))) return false; return true; }
+// client-side test of one column filter (value list + condition)
+function regPass(c,f,b,a){ if(!regIsOn(f)) return true;
+  if(f.mode){ var d=regDisp(c,b,a), has=f.vals.indexOf(d)>=0; if(f.mode==='in'?!has:has) return false; }
+  if(c.num&&f.cond&&f.cond.op&&!regCondOk(f.cond,c.val(b,a))) return false;
+  return true; }
+// PostgREST in-list with every value double-quoted (commas, dots, parentheses stay literal)
+function pgList(arr){ return '('+arr.map(function(v){ return '"'+String(v).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"'; }).join(',')+')'; }
+function pgCond(col,cond){ var o=cond.op, a=Number(cond.a), z=Number(cond.b);
+  if(o==='empty') return col+'.is.null'; if(o==='nempty') return col+'.not.is.null';
+  if(o==='eq') return col+'.eq.'+a; if(o==='ge') return col+'.gte.'+a; if(o==='le') return col+'.lte.'+a;
+  if(o==='bt') return 'and('+col+'.gte.'+Math.min(a,z)+','+col+'.lte.'+Math.max(a,z)+')'; return null; }
+// Resolve a filter's display values to database keys from the facet rows (done once, at OK).
+function regResolve(c,f,facet,aeroMap){
+  if(!regIsOn(f)) return null;
+  if(c.aero){   // matching block ids, or the non-matching ones when that list is shorter
+    var yes=[], no=[]; facet.forEach(function(b){ (regPass(c,f,b,aeroMap[b.id])?yes:no).push(b.id); });
+    return yes.length<=no.length ? {ids:yes} : {notIds:no};
+  }
+  var db={};
+  if(f.mode){
+    if(c.custom==='last'){   // always an include list: 'On' = EXP; a year / blank = that stored season on a non-EXP block
+      var inc=f.mode==='in'?f.vals:(function(){ var s={}; facet.forEach(function(b){ var d=regDisp(c,b); if(f.vals.indexOf(d)<0) s[d]=1; }); return Object.keys(s); })();
+      db.last=inc;
+    } else {
+      var keys={}, nul=false; facet.forEach(function(b){ if(f.vals.indexOf(regDisp(c,b))<0) return; var k=c.key(b); if(k==null||k==='') nul=true; else keys[k]=1; });
+      if(c.k==='breeder'&&f.vals.indexOf(REG_BLANK)>=0) nul=true;   // blank breeder also covers blocks with no variety
+      db.keys=Object.keys(keys); db.nul=nul;
+    }
+  }
+  return db;
+}
+// PostgREST filter expressions (for .or('and(…)')) for one applied column filter
+function regExpr(c,f){
+  if(!regIsOn(f)||!f.db) return [];
+  var out=[], db=f.db;
+  if(c.aero){ if(db.ids) out.push(db.ids.length?'id.in.'+pgList(db.ids):'id.eq.'+REG_ZERO_ID); else if(db.notIds&&db.notIds.length) out.push('id.not.in.'+pgList(db.notIds)); return out; }
+  if(f.mode){
+    if(c.custom==='last'){
+      var parts=[], yrs=db.last.filter(function(v){ return v!=='On'&&v!==REG_BLANK; });
+      if(db.last.indexOf('On')>=0) parts.push('lifecycle.eq.EXP');
+      if(yrs.length) parts.push('and(lifecycle.neq.EXP,last_producing_season.in.'+pgList(yrs)+')');
+      if(db.last.indexOf(REG_BLANK)>=0) parts.push('and(lifecycle.neq.EXP,last_producing_season.is.null)');
+      out.push(parts.length===0?'id.eq.'+REG_ZERO_ID:parts.length===1?parts[0]:'or('+parts.join(',')+')');
+    } else if(f.mode==='in'){
+      var p=[]; if(db.keys.length) p.push(c.db+'.in.'+pgList(db.keys)); if(db.nul) p.push(c.db+'.is.null');
+      out.push(p.length===0?'id.eq.'+REG_ZERO_ID:p.length===1?p[0]:'or('+p.join(',')+')');
+    } else {   // 'ex': all except db.keys (and except blanks when db.nul)
+      if(db.keys.length) out.push(db.nul ? c.db+'.not.in.'+pgList(db.keys) : 'or('+c.db+'.not.in.'+pgList(db.keys)+','+c.db+'.is.null)');
+      else if(db.nul) out.push(c.db+'.not.is.null');
+    }
+  }
+  if(c.num&&f.cond&&f.cond.op){ var e=pgCond(c.db,f.cond); if(e) out.push(e); }
+  return out;
+}
+// one logic tree for search + every column filter (PostgREST ANDs repeated or= params too, but one tree keeps the URL tidy)
+function regApply(q, searchText, colF){
+  var parts=[], s=regSearchOr(searchText); if(s) parts.push('or('+s+')');
+  Object.keys(colF||{}).forEach(function(k){ var c=regCol(k); if(c) parts=parts.concat(regExpr(c,colF[k])); });
+  if(!parts.length) return q;
+  return q.or(parts.length===1&&!/^or\(/.test(parts[0]) ? parts[0] : 'and('+parts.join(',')+')');
+}
+function regSummary(f){
+  var bits=[], lst=function(l){ return l.length<=2?l.join(', '):l.slice(0,2).join(', ')+' +'+(l.length-2); };
+  if(f.mode) bits.push(f.mode==='ex'?'all except '+lst(f.vals):(f.vals.length?lst(f.vals):'none'));
+  if(f.cond&&f.cond.op){ var o=f.cond.op; bits.push(o==='eq'?'= '+f.cond.a:o==='ge'?'≥ '+f.cond.a:o==='le'?'≤ '+f.cond.a:o==='bt'?f.cond.a+'–'+f.cond.b:o==='empty'?'is empty':'not empty'); }
+  return bits.join(' · ');
+}
+var FUNNEL_SVG=function(){ return ce('svg',{viewBox:'0 0 16 16',fill:'currentColor','aria-hidden':'true'},ce('path',{d:'M1.5 2.5h13l-5 6v4.5l-3 1.5v-6z'})); };
+
+// Popover: staged draft; OK commits, Cancel / Escape / outside click discard.
+function ColFilterPop(p){
+  var c=p.col, f=p.applied||{}, num=!!c.num;
+  var keys=p.keys, cnt=p.cnt;
+  var init=function(){ var sel={};
+    keys.forEach(function(k){ var on=!f.mode||(f.mode==='in'?f.vals.indexOf(k)>=0:f.vals.indexOf(k)<0); if(on) sel[k]=1; });
+    return sel; };
+  var d=useState(init); var sel=d[0],setSel=d[1];
+  var cd=useState(f.cond?Object.assign({},f.cond):{op:'',a:'',b:''}); var cond=cd[0],setCond=cd[1];
+  var qq=useState(''); var q=qq[0],setQ=qq[1];
   var ref=React.useRef(null);
-  function openPanel(){ setDraft(p.applied.slice()); setOpen(true); }
-  function cancel(){ setOpen(false); }
-  function apply(){ setOpen(false); p.onApply(draft.slice()); }
-  useEffect(function(){ if(!open) return;
-    var onDown=function(e){ if(ref.current&&!ref.current.contains(e.target)) setOpen(false); };
-    var onKey=function(e){ if(e.key==='Escape') setOpen(false); };
-    document.addEventListener('mousedown',onDown); document.addEventListener('touchstart',onDown); document.addEventListener('keydown',onKey);
-    return function(){ document.removeEventListener('mousedown',onDown); document.removeEventListener('touchstart',onDown); document.removeEventListener('keydown',onKey); };
-  }, [open]);
-  function toggle(id){ setDraft(function(d){ return d.indexOf(id)>=0 ? d.filter(function(x){return x!==id;}) : d.concat([id]); }); }
-  var n=p.applied.length, label=n===0?'All varieties':n+(n===1?' variety':' varieties');
-  return ce('div',{className:'vf',ref:ref},
-    ce('button',{type:'button',className:'tb-select vf-btn'+(n?' on':''),'aria-haspopup':'listbox','aria-expanded':open?'true':'false',
-      title:n?'Variety: '+p.applied.map(function(id){ return (p.options.filter(function(v){return v.id===id;})[0]||{}).name||'?'; }).join(', '):'Filter by variety',onClick:function(){ open?cancel():openPanel(); }},
-      label, ce('span',{className:'vf-caret','aria-hidden':'true'},'▾')),
-    open ? ce('div',{className:'vf-panel',role:'dialog','aria-label':'Filter by variety'},
-      ce('div',{className:'vf-head'}, ce('span',null,'Varieties'+(draft.length?' · '+draft.length+' selected':'')),
-        ce('button',{type:'button',disabled:!draft.length,onClick:function(){ setDraft([]); }},'Clear')),
-      ce('div',{className:'vf-list',role:'listbox','aria-multiselectable':'true'},
-        p.options.length===0 ? ce('div',{className:'vf-empty'}, p.loading?'Loading varieties…':'No varieties on these blocks.') :
-        p.options.map(function(v){ var on=draft.indexOf(v.id)>=0;
-          return ce('label',{key:v.id,className:'vf-row',role:'option','aria-selected':on?'true':'false'},
-            ce('input',{type:'checkbox',checked:on,onChange:function(){ toggle(v.id); }}),
-            ce('span',{dir:'auto'}, v.name),
-            v.n!=null ? ce('span',{className:'vf-n'}, v.n) : null); })),
-      ce('div',{className:'vf-foot'},
-        ce('button',{type:'button',className:'btn btn-secondary btn-sm',onClick:cancel},'Cancel'),
-        ce('button',{type:'button',className:'btn btn-primary btn-sm',onClick:apply},'Apply'))
-    ) : null);
+  useEffect(function(){
+    var onDown=function(e){ if(ref.current&&!ref.current.contains(e.target)&&!(e.target.closest&&e.target.closest('[data-colf="'+c.k+'"]'))) p.onClose(); };
+    var onKey=function(e){ if(e.key==='Escape') p.onClose(); };
+    var onResize=function(){ p.onClose(); };
+    document.addEventListener('mousedown',onDown); document.addEventListener('touchstart',onDown); document.addEventListener('keydown',onKey); window.addEventListener('resize',onResize);
+    return function(){ document.removeEventListener('mousedown',onDown); document.removeEventListener('touchstart',onDown); document.removeEventListener('keydown',onKey); window.removeEventListener('resize',onResize); };
+  }, []);
+  var shown=keys.filter(function(k){ return !q||k.toLowerCase().indexOf(q.toLowerCase())>=0; });
+  var nSel=Object.keys(sel).length, all=nSel===keys.length;
+  function toggle(k){ setSel(function(s){ var n=Object.assign({},s); if(n[k]) delete n[k]; else n[k]=1; return n; }); }
+  function commit(){
+    var picked=keys.filter(function(k){ return sel[k]; }), unpicked=keys.filter(function(k){ return !sel[k]; });
+    var nf={};
+    if(unpicked.length){ nf.mode = (unpicked.length<picked.length) ? 'ex' : 'in'; nf.vals = nf.mode==='ex'?unpicked:picked; }
+    if(num&&regCondValid(cond)) nf.cond={op:cond.op,a:cond.a,b:cond.b};
+    p.onApply(regIsOn(nf)?nf:null);
+  }
+  var r=p.anchor, W=290, vw=window.innerWidth, vh=window.innerHeight;
+  var left=Math.max(8,Math.min(vw-W-8, p.alignLeft?r.left:r.right-W)), top=Math.min(r.bottom+4, vh-200);
+  var style=vw<560?{left:8,right:8,top:top,maxHeight:vh-top-10}:{left:left,top:top,width:W,maxHeight:vh-top-10};
+  var condIn=function(key,ph){ return ce('input',{className:'colf-in',inputMode:'decimal',placeholder:ph||'Value',value:cond[key],
+    onChange:function(e){ var v=e.target.value; setCond(function(x){ var n=Object.assign({},x); n[key]=v; return n; }); },
+    onKeyDown:function(e){ if(e.key==='Enter') commit(); }}); };
+  var condNeeds=cond.op&&cond.op!=='empty'&&cond.op!=='nempty';
+  return ce('div',{className:'colf-pop',ref:ref,role:'dialog','aria-label':'Filter '+c.label,style:style},
+    p.title ? ce('div',{className:'colf-title'}, c.label, ce('span',null,' · same as the column filter')) : null,
+    c.sort||c.k==='crop'||c.k==='aydi' ? ce('div',{className:'colf-sec'},
+      [1,-1].map(function(dir){ var on=p.sort&&p.sort.k===c.k&&p.sort.dir===dir;
+        return ce('button',{key:dir,type:'button',className:'colf-item'+(on?' sel':''),onClick:function(){ p.onSort(dir); }},
+          ce('span',{className:'ic'},dir>0?'↑':'↓'), 'Sort '+(num?(dir>0?'smallest → largest':'largest → smallest'):(dir>0?'A → Z':'Z → A'))); })) :
+      ce('div',{className:'colf-sec colf-note'}, c.aero?'Aerobotics columns filter but don’t sort (the values are not stored on the block).':'This column filters but doesn’t sort.'),
+    num ? ce('div',{className:'colf-sec'},
+      ce('div',{className:'colf-h'},'Filter by condition'),
+      ce('div',{className:'colf-cond'},
+        ce('select',{className:'colf-in',value:cond.op,onChange:function(e){ var v=e.target.value; setCond(function(x){ return Object.assign({},x,{op:v}); }); }},
+          [['','None'],['eq','Is equal to'],['ge','Greater than or equal'],['le','Less than or equal'],['bt','Is between'],['empty','Is empty'],['nempty','Is not empty']].map(function(o){ return ce('option',{key:o[0],value:o[0]},o[1]); })),
+        condNeeds ? ce('div',{className:'colf-two'}, condIn('a'), cond.op==='bt'?ce('span',null,'and'):null, cond.op==='bt'?condIn('b'):null) : null)) : null,
+    ce('div',{className:'colf-vals'},
+      ce('div',{className:'colf-h'}, ce('span',null,'Filter by values'+(all?'':' · '+nSel+' of '+keys.length)),
+        ce('span',null, ce('button',{type:'button',onClick:function(){ var s={}; keys.forEach(function(k){ s[k]=1; }); setSel(s); }},'Select all'), ' · ',
+          ce('button',{type:'button',onClick:function(){ setSel({}); }},'Clear'))),
+      ce('input',{className:'colf-in colf-search',placeholder:'Search '+keys.length+' values…',value:q,autoFocus:vw>=768,onChange:function(e){ setQ(e.target.value); },onKeyDown:function(e){ if(e.key==='Enter') commit(); }}),
+      ce('div',{className:'colf-list'},
+        p.loading ? ce('div',{className:'colf-empty'}, p.loading) :
+        shown.length===0 ? ce('div',{className:'colf-empty'},'No values match.') :
+        shown.map(function(k){ var n=cnt[k]||0;
+          return ce('label',{key:k,className:'colf-row'+(k===REG_BLANK?' blank':'')+(n?'':' hid'),title:n?null:'Hidden by another filter, the chip or the search'},
+            ce('input',{type:'checkbox',checked:!!sel[k],onChange:function(){ toggle(k); }}),
+            ce('span',{className:'v',dir:'auto'}, k),
+            ce('span',{className:'n'}, n)); }))),
+    ce('div',{className:'colf-foot'},
+      regIsOn(f) ? ce('button',{type:'button',className:'colf-rm',onClick:function(){ p.onApply(null); }},'Remove filter') : null,
+      ce('span',{style:{flex:1}}),
+      ce('button',{type:'button',className:'btn btn-secondary btn-sm',onClick:p.onClose},'Cancel'),
+      ce('button',{type:'button',className:'btn btn-primary btn-sm',disabled:!!p.loading||(nSel===0&&!(num&&regCondValid(cond))),title:p.loading?'Values still loading':nSel===0?'Tick at least one value':null,onClick:commit},'OK')));
 }
 
 function RegisterScreen(ctx){
@@ -932,67 +1134,115 @@ function RegisterScreen(ctx){
   var p=useState(0); var page=p[0],setPage=p[1];
   var q=useState(''); var search=q[0],setSearch=q[1];
   var c=useState(null); var chip=c[0],setChip=c[1];
-  var f=useState(''); var farmF=f[0],setFarmF=f[1];
   var d=useState(null); var sel=d[0],setSel=d[1];
   var k=useState({}); var counts=k[0],setCounts=k[1];
-  var fl=useState([]); var farms=fl[0],setFarms=fl[1];
   var pm=useState({}); var prodMap=pm[0],setProdMap=pm[1];   // block_id -> {y:last prod year, t:tonnes}
   var cs=useState({}); var chainSet=cs[0],setChainSet=cs[1];  // block_ids that belong to a replant lineage
   var nb=useState(false); var newOpen=nb[0],setNewOpen=nb[1];
   var ex=useState(null); var exporting=ex[0],setExporting=ex[1];
   var ee=useState(null); var expErr=ee[0],setExpErr=ee[1];
-  var asm=useState({}); var aeroSum=asm[0],setAeroSum=asm[1];      // block_id -> TrueFruit summary (Aerobotics)
+  var asm=useState({}); var aeroSum=asm[0],setAeroSum=asm[1];      // block_id -> TrueFruit summary (Aerobotics), current page
   var am=useState(null); var aeroIds=am[0],setAeroIds=am[1];    // block_ids with TrueFruit measurements
   var asl=useState(false); var aeroLoading=asl[0],setAeroLoading=asl[1];
   var als=useState(null); var aeroLastSync=als[0],setAeroLastSync=als[1];
   var showAero = ctx.crop==='all' || ctx.crop==='citrus';       // TrueFruit covers citrus only
   var dq=useState(''); var qDeb=dq[0],setQDeb=dq[1];             // debounced search — drives list + counts
   var cb=useState(false); var countsBusy=cb[0],setCountsBusy=cb[1];
-  var vf=useState([]); var varF=vf[0],setVarF=vf[1];             // APPLIED variety ids (draft lives inside VarietyFilter)
-  var vo=useState({loading:true,list:[]}); var varOpts=vo[0],setVarOpts=vo[1];
-  var varNames=React.useRef({});                                  // id -> name, survives option reloads (farm switch)
-  var varSeq=React.useRef(0);
-  var varKey=varF.join(',');
+  var cf=useState({}); var colF=cf[0],setColF=cf[1];             // applied column filters {k: {mode,vals,cond,db}}
+  var so=useState({k:null,dir:1}); var sort=so[0],setSort=so[1];  // k null = Block ID order
+  var op=useState(null); var openF=op[0],setOpenF=op[1];        // {k, rect, alignLeft, title}
+  var fc=useState({key:null,rows:[]}); var facet=fc[0],setFacet=fc[1];   // all blocks of the crop (value lists)
+  var fa=useState({key:null,map:null}); var facetAero=fa[0],setFacetAero=fa[1];   // Aerobotics summary for every facet block (lazy)
   var chainLoaded=React.useRef(false);
   var searchOn=!!regSearchOr(qDeb);
-  var listKey=[ctx.crop,farmF,varKey,qDeb,chip,page].join('|'), countKey=[ctx.crop,farmF,varKey,qDeb].join('|');   // filters the data on screen was loaded for
+  var colKey=JSON.stringify(Object.keys(colF).sort().map(function(kk){ var f=colF[kk]; return [kk,f.mode,f.vals,f.cond,f.db]; }));
+  var sortKey=(sort.k||'')+':'+sort.dir;
+  var listKey=[ctx.crop,colKey,sortKey,qDeb,chip,page].join('|'), countKey=[ctx.crop,colKey,qDeb].join('|');   // filters the data on screen was loaded for
+  var colOn=Object.keys(colF).filter(function(kk){ return regIsOn(colF[kk]); });
 
   useEffect(function(){ var t=setTimeout(function(){ setQDeb(search); },250); return function(){ clearTimeout(t); }; }, [search]);
-  useEffect(function(){ setVarF(function(v){ return v.length?[]:v; }); }, [ctx.crop]);   // variety ids are crop-specific
-  useEffect(function(){ setPage(0); setExpErr(null); }, [ctx.crop, qDeb, chip, farmF, varKey]);
-  useEffect(function(){ load(); }, [ctx.crop, page, qDeb, chip, farmF, varKey, chainSet, chip==='tf'?aeroIds:null]);
-  useEffect(function(){ loadMeta(); }, [ctx.crop, farmF]);
-  useEffect(function(){ loadVarieties(); }, [ctx.crop, farmF]);
-  useEffect(function(){ loadCounts(); }, [ctx.crop, farmF, varKey, qDeb, chainSet, aeroIds]);
+  useEffect(function(){   // crop switch: Aerobotics columns disappear outside All/Citrus, so their filters and sort go too
+    if(showAero) return;
+    setColF(function(f){ var n={}, ch=false; Object.keys(f).forEach(function(kk){ if(regCol(kk).aero) ch=true; else n[kk]=f[kk]; }); return ch?n:f; });
+    if(chip==='tf') setChip(null);
+  }, [ctx.crop]);
+  useEffect(function(){ setPage(0); setExpErr(null); }, [ctx.crop, qDeb, chip, colKey, sortKey]);
+  useEffect(function(){ load(); }, [ctx.crop, page, qDeb, chip, colKey, sortKey, chainSet, chip==='tf'?aeroIds:null]);
+  useEffect(function(){ loadMeta(); }, [ctx.crop]);
+  useEffect(function(){ loadFacet(); }, [ctx.crop]);
+  useEffect(function(){ loadCounts(); }, [ctx.crop, colKey, qDeb, chainSet, aeroIds]);
   function clearSearch(){ setSearch(''); setQDeb(''); }
-  // Variety options = varieties on register blocks under the current crop (+ farm when one is picked).
-  function loadVarieties(){
-    var my=++varSeq.current;
-    setVarOpts(function(x){ return {loading:true,list:x.list}; });
-    plPaged(function(){ var q=supabase.from('farm_blocks').select('id,variety_id,varieties(name)').not('variety_id','is',null);
-      if(ctx.crop!=='all') q=q.eq('product_id',ctx.crop); if(farmF) q=q.eq('farm_code',farmF); return q.order('id'); })
-    .then(function(rows){ if(my!==varSeq.current) return;
-      var m={}; rows.forEach(function(r){ if(!m[r.variety_id]) m[r.variety_id]=(r.varieties&&r.varieties.name)||r.variety_id; });
-      Object.assign(varNames.current,m);
-      setVarOpts({loading:false,list:Object.keys(m).map(function(id){ return {id:id,name:m[id]}; }).sort(function(a,b){ return a.name.localeCompare(b.name); })});
-    }, function(){ if(my===varSeq.current) setVarOpts({loading:false,list:[]}); });
-  }
-  // applied ids missing from the current option set (e.g. after a farm switch) stay listed so they can be unticked
-  var varOptions=varOpts.list.concat(varF.filter(function(id){ return !varOpts.list.some(function(v){ return v.id===id; }); })
-    .map(function(id){ return {id:id,name:(varNames.current[id]||'Unknown variety')+' (not on this farm)'}; }));
-  var varNamesApplied=varF.map(function(id){ return varNames.current[id]||id; });
-  function clearAll(){ clearSearch(); setChip(null); setFarmF(''); setVarF([]); }
+  function clearAll(){ clearSearch(); setChip(null); setColF({}); setOpenF(null); }
 
-  function base(selOverride, srch){
+  var facetSeq=React.useRef(0);
+  function loadFacet(){
+    var my=++facetSeq.current, key=ctx.crop;
+    plPaged(function(){ var fq=supabase.from('farm_blocks').select('id,operational_block_id,aydi_block_number,product_id,farm_code,variety_id,rootstock_id,planting_year,total_area_fed,planted_area_fed,last_producing_season,aerobotics_area_ha,jde_cost_center_id,lifecycle,farms(name),varieties(name,breeders(name)),farm_rootstocks(name)');
+      if(ctx.crop!=='all') fq=fq.eq('product_id',ctx.crop); return fq.order('id'); })
+    .then(function(rows){ if(my===facetSeq.current) setFacet({key:key,rows:rows}); }, function(){ if(my===facetSeq.current) setFacet({key:key,rows:[],err:true}); });
+  }
+  var aeroSeq=React.useRef(0);
+  function ensureFacetAero(){
+    if(!showAero||facetAero.key===ctx.crop&&facetAero.map) return;
+    var my=++aeroSeq.current, key=ctx.crop;
+    var ids=facet.rows.filter(function(b){ return b.product_id==='citrus'; }).map(function(b){ return b.id; }), chunks=[];
+    for(var i=0;i<ids.length;i+=60) chunks.push(ids.slice(i,i+60));
+    Promise.all(chunks.map(aeroBlockSummary)).then(function(parts){ if(my!==aeroSeq.current) return;
+      var m={}; parts.forEach(function(x){ Object.assign(m,x); }); setFacetAero({key:key,map:m}); });
+  }
+  useEffect(function(){ if(openF&&regCol(openF.k).aero&&facet.key===ctx.crop) ensureFacetAero(); }, [openF, facet.key]);
+  var facetReady=facet.key===ctx.crop;
+  var aeroMap=(facetAero.key===ctx.crop&&facetAero.map)||{};
+
+  // client-side mirror of base()'s chip rule (value-list counts only)
+  function chipPass(b){
+    var lc=b.lifecycle;
+    if(chip==='retired') return lc==='retired'||lc==='fallow';
+    if(chip==='cancelled') return lc==='cancelled';
+    if(chip==='replanted') return !!chainSet[b.id];
+    if(isClosed(lc)) return false;
+    if(!chip) return lc!=='planned';
+    if(chip==='planned') return lc==='planned';
+    if(chip==='no_cc') return !b.jde_cost_center_id&&ACTIVE_LC.indexOf(lc)>=0;
+    if(chip==='no_aero') return b.aerobotics_area_ha==null;
+    if(chip==='no_root') return b.rootstock_id==null;
+    if(chip==='tf') return !!(aeroIds&&aeroIds.indexOf(b.id)>=0);
+    return true;
+  }
+  function searchPass(b){ var t=String(qDeb||'').trim().replace(/\*/g,'').toLowerCase(); if(!t) return true;
+    return String(b.operational_block_id||'').toLowerCase().indexOf(t)>=0||String(b.aydi_block_number||'').toLowerCase().indexOf(t)>=0; }
+  // value list for the open popover: every value on the crop's blocks, counted on the blocks that pass everything else
+  var pop=null;
+  if(openF){
+    var oc=regCol(openF.k), keysM={}, cnt={};
+    var needAero=oc.aero&&!(facetAero.key===ctx.crop&&facetAero.map);
+    if(facetReady&&!needAero){
+      facet.rows.forEach(function(b){ var a=aeroMap[b.id], dd=regDisp(oc,b,a); keysM[dd]=1;
+        if(!chipPass(b)||!searchPass(b)) return;
+        for(var j=0;j<colOn.length;j++){ if(colOn[j]!==oc.k&&!regPass(regCol(colOn[j]),colF[colOn[j]],b,aeroMap[b.id])) return; }
+        cnt[dd]=(cnt[dd]||0)+1; });
+      var ap=colF[oc.k]; if(ap&&ap.vals) ap.vals.forEach(function(v){ keysM[v]=1; });   // applied values no longer on these blocks stay, so they can be unticked
+    }
+    var keys=Object.keys(keysM).sort(function(a,b){ if(a===REG_BLANK) return 1; if(b===REG_BLANK) return -1; var ha=!cnt[a],hb=!cnt[b]; if(ha!==hb) return ha?1:-1;
+      return oc.num?Number(a)-Number(b):a.localeCompare(b,undefined,{numeric:true}); });
+    pop=ce(ColFilterPop,{key:oc.k+'|'+keys.length+'|'+(facetReady?1:0),col:oc,anchor:openF.rect,alignLeft:openF.alignLeft,title:openF.title,applied:colF[oc.k],keys:keys,cnt:cnt,sort:sort,
+      loading:!facetReady?'Loading values…':needAero?'Loading Aerobotics values…':null,
+      onClose:function(){ setOpenF(null); },
+      onSort:function(dir){ setSort({k:oc.k,dir:dir}); setOpenF(null); },
+      onApply:function(nf){ setOpenF(null);
+        setColF(function(f){ var n=Object.assign({},f); if(nf){ nf.db=regResolve(oc,nf,facet.rows,aeroMap); n[oc.k]=nf; } else delete n[oc.k]; return n; }); }});
+  }
+  function openCol(kk,e,alignLeft,title){ e.stopPropagation(); if(openF&&openF.k===kk){ setOpenF(null); return; }
+    setOpenF({k:kk,rect:e.currentTarget.getBoundingClientRect(),alignLeft:!!alignLeft,title:!!title}); }
+
+  function base(selOverride, srch, noCols){
     var sel=selOverride||'id,operational_block_id,aydi_block_number,product_id,farm_code,sector_code,plot_code,planting_year,total_area_fed,planted_area_fed,aerobotics_area_ha,jde_cost_center_id,rootstock_id,lifecycle,last_producing_season,farms(name),varieties(name,breeders(name)),farm_rootstocks(name)';
     var query=supabase.from('farm_blocks').select(sel,{count:'exact'});
     if(ctx.crop!=='all') query=query.eq('product_id',ctx.crop);
-    if(farmF) query=query.eq('farm_code',farmF);
-    if(varF.length) query=query.in('variety_id',varF);
-    query=applySearch(query, srch===undefined?qDeb:srch);
+    query=regApply(query, srch===undefined?qDeb:srch, noCols?null:colF);
     if(chip==='retired'){ query=query.in('lifecycle',['retired','fallow']); }
     else if(chip==='cancelled'){ query=query.eq('lifecycle','cancelled'); }
-    else if(chip==='replanted'){ var rids=Object.keys(chainSet); query=query.in('id', rids.length?rids:['00000000-0000-0000-0000-000000000000']); }  // both predecessor + successor, incl retired
+    else if(chip==='replanted'){ var rids=Object.keys(chainSet); query=query.in('id', rids.length?rids:[REG_ZERO_ID]); }  // both predecessor + successor, incl retired
     else {
       query=query.not('lifecycle','in',CLOSED_IN);                         // closed blocks live in their own lists
       if(!chip) query=query.neq('lifecycle','planned');                    // Current = in the ground; planned blocks live under ◌ Planned only
@@ -1000,17 +1250,20 @@ function RegisterScreen(ctx){
       if(chip==='no_cc') query=query.is('jde_cost_center_id',null).in('lifecycle',ACTIVE_LC);
       if(chip==='no_aero') query=query.is('aerobotics_area_ha',null);
       if(chip==='no_root') query=query.is('rootstock_id',null);
-      if(chip==='tf') query=query.in('id', (aeroIds&&aeroIds.length)?aeroIds:['00000000-0000-0000-0000-000000000000']);
+      if(chip==='tf') query=query.in('id', (aeroIds&&aeroIds.length)?aeroIds:[REG_ZERO_ID]);
     }
     return query;
   }
+  function ordered(qy){ var sc=sort.k&&regCol(sort.k);
+    if(sc&&sc.sort) qy=qy.order(sc.sort,{ascending:sort.dir>0,nullsFirst:false});
+    return qy.order('operational_block_id'); }
   var loadSeq=React.useRef(0);
   function load(){
     var my=++loadSeq.current, key=listKey;   // ignore out-of-order responses when filters change quickly
     set(function(x){return Object.assign({},x,{loading:true,err:null});});
     Promise.all([
-      base().order('operational_block_id').range(page*PAGE,page*PAGE+PAGE-1),
-      searchOn ? base('id','').range(0,0) : null      // same chip, no search → "n of total" line
+      ordered(base()).range(page*PAGE,page*PAGE+PAGE-1),
+      (searchOn||colOn.length) ? base('id','',true).range(0,0) : null      // same chip, no search / column filters → "n of total" line
     ]).then(function(rr){ var r=rr[0];
       if(my!==loadSeq.current) return;
       if(r.error){ set({loading:false,err:r.error.message,rows:[],total:0}); return; }
@@ -1018,14 +1271,14 @@ function RegisterScreen(ctx){
       if(showAero){ setAeroLoading(true); aeroBlockSummary((r.data||[]).map(function(b){return b.id;})).then(function(m){ if(my===loadSeq.current){ setAeroSum(m); setAeroLoading(false); } }); }
     });
   }
-  // Chip counts follow crop + farm + applied varieties + debounced search, like base(). Old numbers stay (faded) until
+  // Chip counts follow crop + debounced search + column filters, like base(). Old numbers stay (faded) until
   // the whole batch lands; replies from a superseded batch are dropped.
   var countSeq=React.useRef(0);
   function loadCounts(){
     var my=++countSeq.current, key=countKey;
     var cq=function(){ var qq=supabase.from('farm_blocks').select('id',{count:'exact',head:true});
-      if(ctx.crop!=='all') qq=qq.eq('product_id',ctx.crop); if(farmF) qq=qq.eq('farm_code',farmF); if(varF.length) qq=qq.in('variety_id',varF); return applySearch(qq, qDeb); };
-    var Z=['00000000-0000-0000-0000-000000000000'], rids=Object.keys(chainSet);
+      if(ctx.crop!=='all') qq=qq.eq('product_id',ctx.crop); return regApply(qq, qDeb, colF); };
+    var rids=Object.keys(chainSet);
     var jobs=[
       ['all',     cq().not('lifecycle','in',CLOSED_IN).neq('lifecycle','planned')],
       ['no_cc',   cq().is('jde_cost_center_id',null).in('lifecycle',ACTIVE_LC)],
@@ -1035,7 +1288,7 @@ function RegisterScreen(ctx){
       ['cancelled',cq().eq('lifecycle','cancelled')],
       ['planned', cq().eq('lifecycle','planned')]
     ];
-    if(chainLoaded.current) jobs.push(['replanted', cq().in('id', rids.length?rids:Z)]);   // wait for loadMeta's lineage set
+    if(chainLoaded.current) jobs.push(['replanted', cq().in('id', rids.length?rids:[REG_ZERO_ID])]);   // wait for loadMeta's lineage set
     if(aeroIds) jobs.push(['tf', aeroIds.length ? cq().in('id',aeroIds).not('lifecycle','in',CLOSED_IN) : null]);
     setCountsBusy(true);
     Promise.all(jobs.map(function(j){ return j[1]; })).then(function(r){
@@ -1047,10 +1300,6 @@ function RegisterScreen(ctx){
   function loadMeta(){
     supabase.from('aero_orchards').select('synced_at').order('synced_at',{ascending:false}).limit(1).then(function(r){ if(r.data&&r.data[0]) setAeroLastSync(r.data[0].synced_at); });
     aeroMeasuredBlocks().then(function(ids){ setAeroIds(ids); });
-    supabase.from('farm_blocks').select('farm_code,farms(name)').then(function(r){
-      var seen={}; (r.data||[]).forEach(function(x){ if(x.farm_code&&!seen[x.farm_code]) seen[x.farm_code]=(x.farms&&x.farms.name)||x.farm_code; });
-      setFarms(Object.keys(seen).sort().map(function(fc){return {code:fc,name:seen[fc]};}));
-    });
     // last (non-zero) production per block for the "Last prod" column
     var pq=supabase.from('v_farm_block_current').select('id,latest_prod_year,latest_prod_t').limit(1000);
     if(ctx.crop!=='all') pq=pq.eq('product_id',ctx.crop);
@@ -1081,6 +1330,7 @@ function RegisterScreen(ctx){
         chainLoaded.current=true; setChainSet(s);   // → loadCounts re-runs with the Replanted count
       }); });
   }
+  function refreshAll(){ load(); loadMeta(); loadCounts(); loadFacet(); setFacetAero({key:null,map:null}); }
 
   var chips=[ {k:null,label:'Current',n:counts.all}, {k:'planned',label:'◌ Planned',n:counts.planned}, {k:'replanted',label:'↻ Replanted',n:counts.replanted},
               {k:'no_cc',label:'Missing cost centre',n:counts.no_cc},
@@ -1090,22 +1340,32 @@ function RegisterScreen(ctx){
   var aeroSyncNote = (showAero&&aeroLastSync) ? ce('span',{key:'as',style:{fontSize:11,color:'var(--text3)',marginLeft:4},title:'Aerobotics data is copied into Land Cloud once a day (05:30 Cairo). Size now / Coloured / Clean are measured at the last TrueFruit visit; italic columns are Aerobotics forecasts.'},'Aerobotics synced '+aeroDT(aeroLastSync)) : null;
   var pages=Math.max(1,Math.ceil(st.total/PAGE));
   // Dim (not skeleton) while anything feeding the list/counts is in flight. Comparing the key of the
-  // data on screen with the current filters dims in the same render as a crop/farm/search change.
+  // data on screen with the current filters dims in the same render as a crop/search/filter change.
   var typing=search!==qDeb;
   var listBusy=st.loading || st.key!==listKey || typing;
   var countsStale=countsBusy || counts._key!==countKey || typing;
   var chipName=((chips.filter(function(ch){ return ch.k===chip; })[0]||chips[0]).label).replace(/^[^A-Za-z]+/,'');   // "◌ Planned" → "Planned"
+  var visCols=REG_COLS.filter(function(cc){ return !cc.aero||showAero; });
+  var filtNames=colOn.map(function(kk){ return regCol(kk).label; });
+  // toolbar Farm / Variety = shortcuts into the same column filter
+  var tbBtn=function(kk,allLbl,plural){ var f=colF[kk], on=regIsOn(f);
+    var lbl=!on?allLbl:(f.mode==='in'&&f.vals.length===1?f.vals[0]:f.mode==='in'?f.vals.length+' '+plural:regSummary(f));
+    return ce('div',{className:'vf'}, ce('button',{type:'button',className:'tb-select vf-btn'+(on?' on':''),'data-colf':kk,'aria-haspopup':'dialog','aria-expanded':openF&&openF.k===kk?'true':'false',
+      title:on?regCol(kk).label+': '+regSummary(f):'Filter by '+regCol(kk).label.toLowerCase()+' (same as the '+regCol(kk).label+' column filter)',
+      onClick:function(e){ openCol(kk,e,true,true); }}, ce('span',{dir:'auto',style:{maxWidth:180,overflow:'hidden',textOverflow:'ellipsis'}},lbl), ce('span',{className:'vf-caret','aria-hidden':'true'},'▾'))); };
+  var exportLabels=function(){ var lab=function(kk){ var f=colF[kk]; return regIsOn(f)?regSummary(f):''; };
+    return {crop:ctx.crop,farm:lab('farm'),varieties:regIsOn(colF.variety)?[regSummary(colF.variety)]:[],search:qDeb,chip:chip,
+      columns:colOn.filter(function(kk){ return kk!=='farm'&&kk!=='variety'; }).map(function(kk){ return regCol(kk).label+': '+regSummary(colF[kk]); }).join(' · ')}; };
 
   return ce('div',null,
     ce('div',{className:'toolbar'},
       ce('div',{className:'search-wrap'},
         ce('input',{className:'search',placeholder:'Search block ID or Aydi…',value:search,onChange:function(e){setSearch(e.target.value);},onKeyDown:function(e){ if(e.key==='Escape'&&search) clearSearch(); }}),
         search ? ce('button',{type:'button',className:'search-clear',title:'Clear search text','aria-label':'Clear search text',onClick:clearSearch},'✕') : null),
-      ce('select',{className:'tb-select',value:farmF,onChange:function(e){setFarmF(e.target.value);}},
-        ce('option',{value:''},'All farms'), farms.map(function(fm){return ce('option',{key:fm.code,value:fm.code}, fm.name);})),
-      ce(VarietyFilter,{options:varOptions,applied:varF,loading:varOpts.loading,onApply:function(ids){ setVarF(ids); }}),
+      tbBtn('farm','All farms','farms'),
+      tbBtn('variety','All varieties','varieties'),
       ce('button',{className:'btn btn-secondary btn-sm',disabled:!!exporting||st.loading||!st.total,title:st.total?'Orchards Master Plot List (.xlsx) — block details + full yield history for the '+st.total+' blocks matching the current filters':'No blocks match the current filters',onClick:function(){
-        setExpErr(null); setExporting('Preparing…'); exportPlotList(base,{crop:ctx.crop,farm:farmF,varieties:varNamesApplied,search:qDeb,chip:chip},setExporting).catch(function(e){ setExpErr('Export failed: '+(e&&e.message||e)); }).then(function(){ setExporting(null); }); }},
+        setExpErr(null); setExporting('Preparing…'); exportPlotList(base,exportLabels(),setExporting).catch(function(e){ setExpErr('Export failed: '+(e&&e.message||e)); }).then(function(){ setExporting(null); }); }},
         exporting||'Export'),
       expErr?ce('span',{style:{fontSize:12,color:'var(--red)'}},expErr):null,
       ctx.canWrite?ce('button',{className:'btn btn-primary btn-sm',style:{marginLeft:'auto'},onClick:function(){ setNewOpen(true); }},'+ New block'):null
@@ -1114,19 +1374,32 @@ function RegisterScreen(ctx){
       return ce('button',{key:ch.label,className:'chip'+(chip===ch.k?' active':'')+(ch.n===0?' zero':''),onClick:function(){setChip(ch.k);}},
         ch.label, ce('span',{className:'cnt'+(countsStale?' stale':'')}, ch.n==null?'…':ch.n));
     }), aeroSyncNote),
+    (colOn.length||searchOn) ? ce('div',{className:'colf-strip'},
+      colOn.length ? ce('span',{className:'lbl'},'Filtered by') : null,
+      colOn.map(function(kk){ return ce('span',{key:kk,className:'colf-pill'},
+        ce('button',{type:'button',className:'colf-pill-txt','data-colf':kk,title:'Edit this filter',onClick:function(e){ openCol(kk,e,true,true); }}, regCol(kk).label+': ', ce('b',{dir:'auto'},regSummary(colF[kk]))),
+        ce('button',{type:'button',className:'colf-pill-x','aria-label':'Remove '+regCol(kk).label+' filter',title:'Remove filter',onClick:function(){ setColF(function(f){ var n=Object.assign({},f); delete n[kk]; return n; }); }},'✕')); }),
+      colOn.length>1 ? ce('button',{type:'button',className:'colf-clear',onClick:function(){ setColF({}); setOpenF(null); }},'Clear all') : null,
+      st.unsearched!=null&&!st.loading ? ce('span',{className:'colf-res'}, ce('b',null,fmt(st.total)),' of '+fmt(st.unsearched)+' blocks in '+chipName) : null) : null,
     st.err ? ce(ErrorState,{msg:st.err,onRetry:load}) :
     st.loading && !st.loaded ? ce(Loading,{rows:8}) :      // skeleton only on the very first load
     ce('div',{className:'reg-list'+(listBusy?' busy':''),'aria-busy':listBusy?'true':'false'},   // later refreshes: old list stays, dimmed
-    searchOn && st.unsearched!=null ? ce('div',{className:'reg-result'}, fmt(st.total)+' of '+fmt(st.unsearched)+' blocks') : null,
-    st.rows.length===0 && searchOn && !varF.length ? ce('div',{className:'card'},ce(EmptyState,{title:"No blocks match '"+qDeb.trim()+"' in "+chipName,msg:'',action:'Clear search',onAction:clearSearch})) :
-    st.rows.length===0 && varF.length ? ce('div',{className:'card'},ce(EmptyState,{title:'No blocks match',
-      msg:'Variety filter is on ('+varNamesApplied.join(', ')+') — it may be hiding results'+((searchOn||farmF||chip)?' together with the search, farm or status filter.':'.'),
+    st.rows.length===0 && colOn.length ? ce('div',{className:'card'},ce(EmptyState,{title:'No blocks match',
+      msg:'Column filters are on ('+filtNames.join(', ')+') — they may be hiding results'+((searchOn||chip)?' together with the search or the '+chipName+' list.':'.'),
       action:'Clear filters',onAction:clearAll})) :
-    st.rows.length===0 ? ce('div',{className:'card'},ce(EmptyState,{title:'No blocks match',msg:(search||chip||farmF)?'Try clearing the search, chip, or farm filter.':'The register is empty for this crop.',action:(search||chip||farmF)?'Clear filters':null,onAction:clearAll})) :
+    st.rows.length===0 && searchOn ? ce('div',{className:'card'},ce(EmptyState,{title:"No blocks match '"+qDeb.trim()+"' in "+chipName,msg:'',action:'Clear search',onAction:clearSearch})) :
+    st.rows.length===0 ? ce('div',{className:'card'},ce(EmptyState,{title:'No blocks match',msg:chip?'Try another list, or clear the chip.':'The register is empty for this crop.',action:chip?'Clear filters':null,onAction:clearAll})) :
     ce('div',null,
-      ce('div',{className:'table-wrap reg-scroll'},
+      ce('div',{className:'table-wrap reg-scroll',onScroll:function(){ if(openF) setOpenF(null); }},
         ce('table',null,
-          ce('thead',null,ce('tr',null,['Aydi','Crop','Farm','Variety','Breeder','Rootstock','Planting yr','Total fed','Planted fed','Last season','Aero ha','Cost ctr','Status'].concat(showAero?['Size now','Coloured (st 5+)','Clean (≤ slight)','Harvest count (fcst)','Harvest size forecast']:[]).map(function(h){var numH={'Planting yr':1,'Total fed':1,'Planted fed':1,'Last season':1,'Aero ha':1,'Cost ctr':1,'Size now':1,'Coloured (st 5+)':1,'Clean (≤ slight)':1};return ce('th',{key:h,style:numH[h]?{textAlign:'right'}:null},h);}))),
+          ce('thead',null,ce('tr',null, visCols.map(function(cc){ var on=regIsOn(colF[cc.k]), isOpen=openF&&openF.k===cc.k;
+            return ce('th',{key:cc.k,className:'colf-th'+((cc.num||cc.right)?' r':'')+(on?' on':'')+(isOpen?' open':''),'aria-sort':sort.k===cc.k?(sort.dir>0?'ascending':'descending'):null},
+              ce('div',{className:'colf-th-in'},
+                ce('span',null,cc.label),
+                sort.k===cc.k?ce('span',{className:'colf-sortmark','aria-hidden':'true'},sort.dir>0?'▲':'▼'):null,
+                ce('button',{type:'button',className:'colf-btn','data-colf':cc.k,'aria-haspopup':'dialog','aria-expanded':isOpen?'true':'false',
+                  'aria-label':'Filter or sort '+cc.label+(on?' (filtered)':''),title:on?cc.label+': '+regSummary(colF[cc.k]):'Filter / sort '+cc.label,
+                  onClick:function(e){ openCol(cc.k,e); }}, ce(FUNNEL_SVG,null)))); }))),
           ce('tbody',null, st.rows.map(function(b){
             return ce('tr',{key:b.id,className:'rowlink',onClick:function(){setSel(b);}},
               ce('td',{style:{whiteSpace:'nowrap'},title:'Block ID '+(b.operational_block_id||'—')}, ce('span',{className:'lot',style:{fontWeight:600}}, b.aydi_block_number||'—')),
@@ -1158,14 +1431,15 @@ function RegisterScreen(ctx){
         ce('button',{className:'btn btn-secondary btn-sm',disabled:page>=pages-1,onClick:function(){setPage(page+1);}},'Next ›')
       )
     )),
-    sel ? ce(BlockDetail,{block:sel,ctx:ctx,onChanged:function(){ setSel(null); load(); loadMeta(); loadCounts(); },onClose:function(){setSel(null);}}) : null,
-    newOpen ? ce(NewBlockModal,{ctx:ctx,onClose:function(){setNewOpen(false);},onDone:function(){ setNewOpen(false); load(); loadMeta(); loadCounts(); }}) : null
+    pop,
+    sel ? ce(BlockDetail,{block:sel,ctx:ctx,onChanged:function(){ setSel(null); refreshAll(); },onClose:function(){setSel(null);}}) : null,
+    newOpen ? ce(NewBlockModal,{ctx:ctx,onClose:function(){setNewOpen(false);},onDone:function(){ setNewOpen(false); refreshAll(); }}) : null
   );
 }
 
 /* ── Register export: "Orchards Master Plot List" layout ──
    One sheet per crop: block identity columns, then one column group per season (actual scenario).
-   Respects the register filters (crop, farm, search, chip) by reusing base(). Values come from
+   Respects the register filters (crop, search, chip, column filters) by reusing base(). Values come from
    farm_blocks + v_farm_season_wide; the only derived cells are the per-year area (see README sheet)
    and the t/fed rates. */
 var PL_AR={raw_to_packhouse:'فعلى خام محطة',export_packhouse:'فعلى صادر محطة',export_carton:'فعلى صادر كرتونة',export_supermarket:'سوبر ماركت',export_gifts:'هدايا',export_supermarket_gifts:'سوبر ماركت+هدايا',dry_weight:'الوزن الجاف',export_total:'اجمالى الصادر',packhouse_reject:'فعلى فرزة محطة',weight_loss:'فقد الوزن',weight_loss_damaged:'فقد الوزن+التالف',shortage_dryout:'عجز+جفاف',local_sales_combined:'مبيعات محلى',raw_to_traders:'مبيعات خام للتجار',trader_reject:'فرزة تاجر',field_reject_sales:'مبيعات فرزة ارض',farm_gate_sales:'فعلى بيع محلى',condemned:'اعدام',actual_production:'فعلى انتاج'};
@@ -1242,7 +1516,7 @@ function exportPlotList(base, f, progress){
       var chipName={planned:'Planned',retired:'Retired & fallow',cancelled:'Cancelled',replanted:'Replanted',no_cc:'Missing cost centre',no_aero:'No Aerobotics',no_root:'Rootstock blank'};
       var readme=[['DalOS Land Cloud — Orchards Master Plot List (block details + yield history)'],[],
         ['Exported', new Date().toISOString().slice(0,16).replace('T',' ')],
-        ['Filters','Crop: '+(f.crop==='all'?'All crops':f.crop)+' · Farm: '+(f.farm||'All farms')+' · Variety: '+((f.varieties&&f.varieties.length)?f.varieties.join(', '):'All varieties')+' · Search: '+(f.search&&f.search.trim()?f.search.trim():'—')+' · List: '+(chipName[f.chip]||'Current (open blocks)')],
+        ['Filters','Crop: '+(f.crop==='all'?'All crops':f.crop)+' · Farm: '+(f.farm||'All farms')+' · Variety: '+((f.varieties&&f.varieties.length)?f.varieties.join(', '):'All varieties')+' · Search: '+(f.search&&f.search.trim()?f.search.trim():'—')+(f.columns?' · '+f.columns:'')+' · List: '+(chipName[f.chip]||'Current (in the ground)')],
         ['Source','farm_blocks + v_farm_season_wide (scenario = actual). Tonnages, P/NP and block details are stored DB values.'],
         ['Per-year area','Not stored per season — the DB holds one planted area per block. Year area = block planted area; 0 for years before the planting year; where planted area is 0 but the block produced that year, total area is used (noted in ملاحظات).'],
         ['Rates','معدل ف = metric ÷ year area (t/fed). TOTAL row rates = column total ÷ total area.'],
@@ -1251,7 +1525,7 @@ function exportPlotList(base, f, progress){
         [],['Sheet','Blocks','First season','Last season','Area fallbacks']].concat(summary);
       var rs=U.aoa_to_sheet(readme); rs['!cols']=[{wch:20},{wch:110},{wch:12},{wch:12},{wch:14}];
       U.book_append_sheet(wb, rs, 'README'); wb.SheetNames.unshift(wb.SheetNames.pop());
-      var tag=[f.crop==='all'?'AllCrops':f.crop, f.farm||'', f.chip||''].filter(Boolean).join('_');
+      var tag=[f.crop==='all'?'AllCrops':f.crop, String(f.farm||'').replace(/[^\w\u0600-\u06FF]+/g,'-').replace(/^-|-$/g,'').slice(0,40), f.chip||''].filter(Boolean).join('_');
       XLSX.writeFile(wb, 'Orchards_Master_Plot_List_'+tag+'_'+new Date().toISOString().slice(0,10)+'.xlsx');
     });
   });
