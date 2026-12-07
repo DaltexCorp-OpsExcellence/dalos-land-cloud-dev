@@ -1360,7 +1360,7 @@ function RegisterScreen(ctx){
   return ce('div',null,
     ce('div',{className:'toolbar'},
       ce('div',{className:'search-wrap'},
-        ce('input',{className:'search',placeholder:'Search block ID or Aydi…',value:search,onChange:function(e){setSearch(e.target.value);},onKeyDown:function(e){ if(e.key==='Escape'&&search) clearSearch(); }}),
+        ce('input',{className:'search',placeholder:'Search block ID or Plot#…',value:search,onChange:function(e){setSearch(e.target.value);},onKeyDown:function(e){ if(e.key==='Escape'&&search) clearSearch(); }}),
         search ? ce('button',{type:'button',className:'search-clear',title:'Clear search text','aria-label':'Clear search text',onClick:clearSearch},'✕') : null),
       tbBtn('farm','All farms','farms'),
       tbBtn('variety','All varieties','varieties'),
