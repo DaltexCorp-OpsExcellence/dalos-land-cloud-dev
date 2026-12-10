@@ -1197,6 +1197,7 @@ function RegisterScreen(ctx){
   // client-side mirror of base()'s chip rule (value-list counts only)
   function chipPass(b){
     var lc=b.lifecycle;
+    if(chip==='all_status') return true;                       // All = every block, any lifecycle (DAL-003)
     if(chip==='retired') return lc==='retired'||lc==='fallow';
     if(chip==='cancelled') return lc==='cancelled';
     if(chip==='replanted') return !!chainSet[b.id];
@@ -1240,7 +1241,8 @@ function RegisterScreen(ctx){
     var query=supabase.from('farm_blocks').select(sel,{count:'exact'});
     if(ctx.crop!=='all') query=query.eq('product_id',ctx.crop);
     query=regApply(query, srch===undefined?qDeb:srch, noCols?null:colF);
-    if(chip==='retired'){ query=query.in('lifecycle',['retired','fallow']); }
+    if(chip==='all_status'){ }                                            // All: no lifecycle filter (DAL-003, Ibrahim 2026-12-09)
+    else if(chip==='retired'){ query=query.in('lifecycle',['retired','fallow']); }
     else if(chip==='cancelled'){ query=query.eq('lifecycle','cancelled'); }
     else if(chip==='replanted'){ var rids=Object.keys(chainSet); query=query.in('id', rids.length?rids:[REG_ZERO_ID]); }  // both predecessor + successor, incl retired
     else {
@@ -1280,6 +1282,7 @@ function RegisterScreen(ctx){
       if(ctx.crop!=='all') qq=qq.eq('product_id',ctx.crop); return regApply(qq, qDeb, colF); };
     var rids=Object.keys(chainSet);
     var jobs=[
+      ['all_status', cq()],
       ['all',     cq().not('lifecycle','in',CLOSED_IN).neq('lifecycle','planned')],
       ['no_cc',   cq().is('jde_cost_center_id',null).in('lifecycle',ACTIVE_LC)],
       ['no_aero', cq().is('aerobotics_area_ha',null).not('lifecycle','in',CLOSED_IN)],
@@ -1332,7 +1335,7 @@ function RegisterScreen(ctx){
   }
   function refreshAll(){ load(); loadMeta(); loadCounts(); loadFacet(); setFacetAero({key:null,map:null}); }
 
-  var chips=[ {k:null,label:'Current',n:counts.all}, {k:'planned',label:'◌ Planned',n:counts.planned}, {k:'replanted',label:'↻ Replanted',n:counts.replanted},
+  var chips=[ {k:'all_status',label:'All',n:counts.all_status}, {k:null,label:'Current',n:counts.all}, {k:'planned',label:'◌ Planned',n:counts.planned}, {k:'replanted',label:'↻ Replanted',n:counts.replanted},
               {k:'no_cc',label:'Missing cost centre',n:counts.no_cc},
               {k:'no_aero',label:'No Aerobotics',n:counts.no_aero}, {k:'no_root',label:'Rootstock blank',n:counts.no_root},
               {k:'retired',label:'↺ Retired & fallow',n:counts.retired}, {k:'cancelled',label:'⊘ Cancelled',n:counts.cancelled} ];
@@ -1513,7 +1516,7 @@ function exportPlotList(base, f, progress){
         U.book_append_sheet(wb, ws, tab[0]);
         summary.push([tab[0], bl.length, years[0]||'', years[years.length-1]||'', fb]);
       });
-      var chipName={planned:'Planned',retired:'Retired & fallow',cancelled:'Cancelled',replanted:'Replanted',no_cc:'Missing cost centre',no_aero:'No Aerobotics',no_root:'Rootstock blank'};
+      var chipName={all_status:'All (every status)',planned:'Planned',retired:'Retired & fallow',cancelled:'Cancelled',replanted:'Replanted',no_cc:'Missing cost centre',no_aero:'No Aerobotics',no_root:'Rootstock blank'};
       var readme=[['DalOS Land Cloud — Orchards Master Plot List (block details + yield history)'],[],
         ['Exported', new Date().toISOString().slice(0,16).replace('T',' ')],
         ['Filters','Crop: '+(f.crop==='all'?'All crops':f.crop)+' · Farm: '+(f.farm||'All farms')+' · Variety: '+((f.varieties&&f.varieties.length)?f.varieties.join(', '):'All varieties')+' · Search: '+(f.search&&f.search.trim()?f.search.trim():'—')+(f.columns?' · '+f.columns:'')+' · List: '+(chipName[f.chip]||'Current (in the ground)')],
