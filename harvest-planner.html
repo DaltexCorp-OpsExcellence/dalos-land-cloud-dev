@@ -646,7 +646,7 @@ body:not(.present) .page .kpis:not(.pk){align-items:stretch;grid-auto-rows:1fr}
         <button data-t="est" class="on">Estimates</button>
         <button data-t="sum">Summary</button>
         <button data-t="chg">Changes</button>
-        <button data-t="ps">Plan sheet</button>
+        <button data-t="ps">Harvest Presenter</button>
       </div>
       <button class="menubtn" id="themeBtn" aria-label="Switch to dark mode" title="Dark / light mode"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path id="themeIco" d=""/></svg></button>
       <span class="live" id="liveDot" title="Live updates: connecting…" role="status" aria-live="polite"><i></i><span>Connecting…</span></span>
@@ -1263,7 +1263,7 @@ function psDays(){let lo=null,hi=null;for(const k in PLAN){if(!PLAN[k])continue;
   lo=lo&&lo<TODAY?lo:TODAY;lo=lo.slice(0,8)+'01';if(lo<SEASON_LO)lo=SEASON_LO;
   let end=hi&&hi>TODAY?hi:addDays(TODAY,30);const e=new Date(end.slice(0,7)+'-01T00:00:00Z');e.setUTCMonth(e.getUTCMonth()+1);e.setUTCDate(0);end=e.toISOString().slice(0,10);if(end>SEASON_HI)end=SEASON_HI;
   const out=[];for(let d=lo;d<=end;d=addDays(d,1))out.push(d);return out}
-function viewPS(){
+function viewPS(noK){
   const list=filtered();if(!list.length)return noMatch();
   const PER={};for(const k in PLAN){const i=k.lastIndexOf('|');if(k.slice(i+1)>=TODAY)PER[k.slice(0,i)]=(PER[k.slice(0,i)]||0)+(PLAN[k]||0)}   /* plan from today to season end, per plot */
   const days=psDays();const z=v=>Math.abs(v)<0.05?'<span class="calc">–</span>':n0(v);
@@ -1291,7 +1291,7 @@ function viewPS(){
       fk.forEach(f=>tvf+=row([esc(t),esc(v),esc(f)],fs[f]))})});
   tvf+=row(['','Total',''],list,'tot');
   const card=(title,sub,labels,body)=>`<div class="card"><h2>${title}</h2><div class="sub">${sub}</div><div class="table-wrap pswrap"><table class="pst cols${labels.length}">${head(labels)}<tbody>${body}</tbody></table></div></div>`;
-  return kpis(list)+`<div class="stack">
+  return (noK?'':kpis(list))+`<div class="stack">
     ${card('By variety','Same columns as the Plan tab of the hourly sheet. Day columns are planned Raw PK tonnes for the whole season; past days are shaded, today is highlighted.',['Variety'],vRows)}
     ${card('By farm','Same totals by farm.',['Farm'],fRows)}
     ${card('By type, variety and farm','"All" rows add up the rows under them.',['Type','Variety','Farm'],tvf)}</div>`;
@@ -1577,7 +1577,7 @@ document.addEventListener('change',e=>{const m=e.target.closest('[data-month]');
 });
 
 // ---------- present mode ----------
-const SLIDES=['Season position','What changed','Plan vs actual','Plots & daily plan'];
+const SLIDES=['Season position','What changed','Plan vs actual','Plots & daily plan','Harvest Presenter'];
 function bridgeRows(entries){const mx=Math.max(1,...entries.map(r=>Math.abs(r[1])));
   return entries.map(([k,v])=>`<div class="brow"><span>${esc(k)}</span><span class="track"><i style="left:${v<0?50-Math.abs(v)/mx*50:50}%;width:${Math.abs(v)/mx*50}%;background:${v<0?'var(--red)':'var(--green)'}"></i><i style="left:50%;width:1px;background:var(--border2)"></i></span><span class="num ${v<0?'neg':'pos'}">${sgn(v)} t</span></div>`).join('')}
 function dayTot(p,d){const a=p.daily[d];return a?a[0]:0}   /* Raw PK for a plot-day */
@@ -1627,8 +1627,10 @@ function presentView(){
     const ap=pastD.reduce((s,d)=>s+list.reduce((t,p)=>t+dayTot(p,d),0),0),pp=pastD.reduce((s,d)=>s+list.reduce((t,p)=>t+planVal(p,d),0),0);
     body=`<h2 class="ph">Last 7 days: ${n0(ap)} t Raw PK${pp?` against a plan of ${n0(pp)} t`:', no plan entered for these days'}</h2><div class="psub">${pp?`${sgn(ap-pp)} t (${sgn((ap-pp)/pp*100,n1)}%)`:'–'} · daily actual vs plan by variety and farm, with the plan ahead</div>
     <div class="pest">${viewEst('sum')}</div>`;
-  } else {
+  } else if(sl===3){
     body=`<div class="pest">${viewEst('grid')}</div>`;
+  } else {
+    body=`<h2 class="ph">Harvest Presenter</h2><div class="psub">By variety, by farm, and by type › variety › farm · day columns are planned Raw PK tonnes</div><div class="pest">${viewPS(true)}</div>`;
   }
   return bar+`<div class="pbody">${body}</div><div class="pnav"><span>← → to move between slides · Esc to exit</span><span>${sl+1} / ${SLIDES.length}</span></div>`;
 }
@@ -1656,7 +1658,7 @@ function alignHeads(scope){(scope||document).querySelectorAll('table').forEach(t
   const body=[...t.tBodies[0]?.rows||[]].find(r=>!r.classList.contains('grp')&&!r.classList.contains('tot')&&r.cells.length===hr.cells.length);if(!body)return;
   [...hr.cells].forEach((th,i)=>{const td=body.cells[i];if(!td||th.classList.contains('lh')||th.classList.contains('c'))return;
     const isNum=td.classList.contains('num')||td.classList.contains('day')||td.classList.contains('dsum')||td.classList.contains('stk2')||!!td.querySelector('.dayin,.mval');th.classList.toggle('num',isNum)})})}
-function render(){if(S.present){$('#page').innerHTML=presentView();setHH();alignHeads();alignRail();if(RD)redrawDrag();return}chrome();const pg=$('#page');
+function render(){if(S.present){$('#page').innerHTML=presentView();if(S.slide===4)psScrollToday();setHH();alignHeads();alignRail();if(RD)redrawDrag();return}chrome();const pg=$('#page');
   if(S.tab==='plan')S.tab='est';
   pg.innerHTML=S.tab==='est'?viewEst():S.tab==='sum'?viewSum():S.tab==='ps'?viewPS():viewChg();if(S.tab==='ps')psScrollToday();alignHeads();setHH();alignRail();if(RD)redrawDrag();
   if(window.HP2Bulk)HP2Bulk.afterRender(S.tab);}
