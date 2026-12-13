@@ -594,6 +594,24 @@ body:not(.present) .page .kpis:not(.pk){align-items:stretch;grid-auto-rows:1fr}
 .fx{display:contents}
 @media (max-width:900px){.fx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center;width:100%}.fx .spacer{display:none}.fx .fgrp{display:contents}.fx .sel,.fx .qwrap,.fx .search{width:100%;max-width:none;box-sizing:border-box}.fx .qwrap{grid-column:1/-1}.fx #qCount{grid-column:1/-1;margin-top:-4px}}
 @media (min-width:1200px){.filterbar{flex-wrap:nowrap;gap:6px}.filterbar .search{width:132px}.filterbar .chip{padding:5px 9px}.filterbar #since{max-width:170px}.filterbar #typeSel{max-width:120px}}
+/* Plan sheet tab */
+.pst{border-collapse:separate;border-spacing:0}
+.pst th,.pst td{white-space:nowrap;padding:4px 7px;font-size:12px}
+.pst th{font-size:10px}.pst th.psd{min-width:34px;text-align:center}.pst td.psd{text-align:right;color:var(--plan-c);font-style:italic}
+.pst .psl{position:sticky;z-index:2;background:var(--card);text-align:left}
+.pst thead .psl{z-index:5}
+.pst .psl0{left:0}.pst.cols1 .psl0{min-width:150px;box-shadow:1px 0 0 var(--border)}
+.pst.cols3 .psl0{min-width:96px;max-width:96px}.pst.cols3 .psl1{left:96px;min-width:150px;max-width:150px}.pst.cols3 .psl2{left:246px;min-width:84px;box-shadow:1px 0 0 var(--border)}
+.pst .psp{border-right:2px solid var(--border2)}
+.pst td.pastd,.pst th.pastd{background:color-mix(in srgb,var(--bg2) 60%,var(--card))}
+.pst td.today,.pst th.today{background:var(--accent-bg)}
+.pst td.wk,.pst th.wk{background:color-mix(in srgb,var(--bg2) 85%,var(--card))}
+.pst tr.pssub1 td{font-weight:700;background:color-mix(in srgb,var(--grp-bg,var(--accent-bg)) 70%,var(--card))}
+.pst tr.pssub2 td{font-weight:600;background:color-mix(in srgb,var(--bg2) 55%,var(--card))}
+.pst tr.tot td{background:var(--subtot)}
+.pswrap{max-height:calc(100vh - 150px)}
+.pst thead th{position:sticky;top:0;z-index:3;background:var(--card)}.pst thead tr:nth-child(2) th{top:22px}
+.pst thead th.psl{z-index:6}
 /* 6: tap targets */
 @media (max-width:768px),(pointer:coarse){.pageswitch button{min-height:40px;box-sizing:border-box;display:inline-flex;align-items:center}.filterbar .chip{min-height:40px;box-sizing:border-box}}
 .mg th.bdg{background:color-mix(in srgb,var(--amber,#c98a1b) 16%,var(--card))!important;color:var(--text)}
@@ -624,6 +642,7 @@ body:not(.present) .page .kpis:not(.pk){align-items:stretch;grid-auto-rows:1fr}
         <button data-t="est" class="on">Estimates</button>
         <button data-t="sum">Summary</button>
         <button data-t="chg">Changes</button>
+        <button data-t="ps">Plan sheet</button>
       </div>
       <button class="menubtn" id="themeBtn" aria-label="Switch to dark mode" title="Dark / light mode"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path id="themeIco" d=""/></svg></button>
       <span class="live" id="liveDot" title="Live updates: connecting…" role="status" aria-live="polite"><i></i><span>Connecting…</span></span>
@@ -1230,6 +1249,51 @@ function allChanges(list,from,to=TODAY){
   const out=[];list.forEach(p=>changes(p,from,to).forEach(e=>{const prev=prevOf(p,e);out.push({p,e,prev,d:e.v-prev})}));
   return out.sort((a,b)=>b.e.d.localeCompare(a.e.d)||Math.abs(b.d)-Math.abs(a.d));
 }
+/* ---------- Plan sheet: the "Plan" tab of the hourly Google Sheet, as a view (same columns + one plan column per day) ----------
+   Total area · Prod area (EXP) · Prod area qty (budget of EXP plots) · Yield/area (= qty ÷ prod area) · Budget · Agro qty (latest estimate)
+   · Est. change (agro − budget) · Harvested (Raw PK) · Sales (field sorting + local sales) · Remain (budget − harvested) · Period (plan from today to season end) */
+function psAgg(ps){const o={area:0,parea:0,pqty:0,bud:0,agro:0,harv:0,sales:0,period:0};
+  ps.forEach(p=>{o.area+=p.area;if(productive(p)){o.parea+=p.area;o.pqty+=p.budget||0}o.bud+=p.budget||0;o.agro+=est(p);o.harv+=total(p);o.sales+=p.local||0});
+  return o}
+function psDays(){let lo=null,hi=null;for(const k in PLAN){if(!PLAN[k])continue;const d=k.slice(k.lastIndexOf('|')+1);if(!lo||d<lo)lo=d;if(!hi||d>hi)hi=d}
+  lo=lo&&lo<TODAY?lo:TODAY;lo=lo.slice(0,8)+'01';if(lo<SEASON_LO)lo=SEASON_LO;
+  let end=hi&&hi>TODAY?hi:addDays(TODAY,30);const e=new Date(end.slice(0,7)+'-01T00:00:00Z');e.setUTCMonth(e.getUTCMonth()+1);e.setUTCDate(0);end=e.toISOString().slice(0,10);if(end>SEASON_HI)end=SEASON_HI;
+  const out=[];for(let d=lo;d<=end;d=addDays(d,1))out.push(d);return out}
+function viewPS(){
+  const list=filtered();if(!list.length)return noMatch();
+  const PER={};for(const k in PLAN){const i=k.lastIndexOf('|');if(k.slice(i+1)>=TODAY)PER[k.slice(0,i)]=(PER[k.slice(0,i)]||0)+(PLAN[k]||0)}   /* plan from today to season end, per plot */
+  const days=psDays();const z=v=>Math.abs(v)<0.05?'<span class="calc">–</span>':n0(v);
+  const dcls=d=>{const w=new Date(d+'T00:00:00Z').getUTCDay();return (d===TODAY?'today ':d<TODAY?'pastd ':'')+(w===5?'wk':'')};
+  const head=(labels)=>`<thead><tr class="psm">${labels.map((l,i)=>`<th class="psl psl${i}" rowspan="2">${l}</th>`).join('')}<th rowspan="2">Total area</th><th rowspan="2">Prod area<span class="f">EXP</span></th><th rowspan="2">Prod area qty<span class="f">budget, EXP</span></th><th rowspan="2">Yield/area<span class="f">t/fed EXP</span></th><th rowspan="2">Budget</th><th rowspan="2">Agro qty<span class="f">latest</span></th><th rowspan="2">Est. change</th><th rowspan="2">Harvested<span class="f">Raw PK</span></th><th rowspan="2">Sales<span class="f">sorting + local</span></th><th rowspan="2">Remain<span class="f">budget − harv.</span></th><th rowspan="2" class="psp">Period<span class="f">today → end</span></th>${days.map(d=>`<th class="psd ${dcls(d)}">${new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'})}</th>`).join('')}</tr>
+    <tr>${days.map(d=>`<th class="psd ${dcls(d)}" data-psday="${d}">${fmtD(d)}</th>`).join('')}</tr></thead>`;
+  const row=(labels,ps,cls)=>{const a=psAgg(ps);const ch=a.agro-a.bud;const pd=days.map(d=>ps.reduce((t,p)=>t+planVal(p,d),0));
+    const period=ps.reduce((t,p)=>t+(PER[p.id]||0),0);
+    return `<tr class="${cls||''}">${labels.map((l,i)=>`<td class="psl psl${i}">${l}</td>`).join('')}<td class="num">${n1(a.area)}</td><td class="num">${z(a.parea)}</td><td class="num">${z(a.pqty)}</td><td class="num">${a.parea?n1(a.pqty/a.parea):'<span class="calc">–</span>'}</td>
+      <td class="num">${z(a.bud)}</td><td class="num"><b>${z(a.agro)}</b></td><td class="num ${ch>0.5?'pos':ch<-0.5?'neg':''}">${a.bud||a.agro?sgn(ch):'<span class="calc">–</span>'}</td><td class="num">${z(a.harv)}</td><td class="num">${z(a.sales)}</td><td class="num ${a.bud-a.harv<-0.5?'neg':''}">${z(a.bud-a.harv)}</td><td class="num psp">${z(period)}</td>
+      ${pd.map((v,i)=>`<td class="num psd ${dcls(days[i])}">${v?n0(v):''}</td>`).join('')}</tr>`};
+  const grp=(keyFn)=>{const g={};list.forEach(p=>(g[keyFn(p)]=g[keyFn(p)]||[]).push(p));return g};
+  const tOrd=(a,b)=>a.localeCompare(b);
+  // 1 · by variety (ordered by type, then variety)
+  const byV=grp(p=>p.variety);const vt=v=>byV[v][0].type||'';
+  const vRows=Object.keys(byV).sort((a,b)=>tOrd(vt(a),vt(b))||tOrd(a,b)).map(v=>row([esc(v)],byV[v])).join('')+row(['Total'],list,'tot');
+  // 2 · by farm
+  const byF=grp(p=>p.farm);const fRows=Object.keys(byF).sort(tOrd).map(f=>row([esc(f)],byF[f])).join('')+row(['Total'],list,'tot');
+  // 3 · type › variety › farm with All subtotals (All <variety> only when it spans 2+ farms)
+  const byT=grp(p=>p.type||'—');let tvf='';
+  Object.keys(byT).sort(tOrd).forEach(t=>{const tps=byT[t];tvf+=row([esc(t),'All '+esc(t),'All'],tps,'pssub1');
+    const vs={};tps.forEach(p=>(vs[p.variety]=vs[p.variety]||[]).push(p));
+    Object.keys(vs).sort(tOrd).forEach(v=>{const fs={};vs[v].forEach(p=>(fs[p.farm]=fs[p.farm]||[]).push(p));const fk=Object.keys(fs).sort(tOrd);
+      if(fk.length>1)tvf+=row([esc(t),'All '+esc(v),'All'],vs[v],'pssub2');
+      fk.forEach(f=>tvf+=row([esc(t),esc(v),esc(f)],fs[f]))})});
+  tvf+=row(['','Total',''],list,'tot');
+  const card=(title,sub,labels,body)=>`<div class="card"><h2>${title}</h2><div class="sub">${sub}</div><div class="table-wrap pswrap"><table class="pst cols${labels.length}">${head(labels)}<tbody>${body}</tbody></table></div></div>`;
+  return kpis(list)+`<div class="stack">
+    ${card('By variety','Same columns as the Plan tab of the hourly sheet. Day columns are planned Raw PK tonnes for the whole season; past days are shaded, today is highlighted.',['Variety'],vRows)}
+    ${card('By farm','Same totals by farm.',['Farm'],fRows)}
+    ${card('By type, variety and farm','"All" rows add up the rows under them.',['Type','Variety','Farm'],tvf)}</div>`;
+}
+function psScrollToday(){requestAnimationFrame(()=>document.querySelectorAll('.pswrap').forEach(w=>{const th=w.querySelector(`th[data-psday="${TODAY}"]`);if(!th)return;
+  const fz=[...w.querySelectorAll('thead tr:first-child th.psl')].reduce((t,e)=>t+e.offsetWidth,0);w.scrollLeft=Math.max(0,th.offsetLeft-fz-11*0-260)}))}
 function viewChg(){
   const list=filtered();if(!list.length)return noMatch();const ch=allChanges(list,S.since);
   const before=list.reduce((s,p)=>s+estAt(p,S.since),0),after=list.reduce((s,p)=>s+est(p),0);
@@ -1586,7 +1650,7 @@ function alignHeads(scope){(scope||document).querySelectorAll('table').forEach(t
     const isNum=td.classList.contains('num')||td.classList.contains('day')||td.classList.contains('dsum')||td.classList.contains('stk2')||!!td.querySelector('.dayin,.mval');th.classList.toggle('num',isNum)})})}
 function render(){if(S.present){$('#page').innerHTML=presentView();setHH();alignHeads();alignRail();if(RD)redrawDrag();return}chrome();const pg=$('#page');
   if(S.tab==='plan')S.tab='est';
-  pg.innerHTML=S.tab==='est'?viewEst():S.tab==='sum'?viewSum():viewChg();alignHeads();setHH();alignRail();if(RD)redrawDrag();
+  pg.innerHTML=S.tab==='est'?viewEst():S.tab==='sum'?viewSum():S.tab==='ps'?viewPS():viewChg();if(S.tab==='ps')psScrollToday();alignHeads();setHH();alignRail();if(RD)redrawDrag();
   if(window.HP2Bulk)HP2Bulk.afterRender(S.tab);}
 
 /* ---------- live updates (Supabase Realtime) ----------
