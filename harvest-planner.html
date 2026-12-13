@@ -600,8 +600,11 @@ body:not(.present) .page .kpis:not(.pk){align-items:stretch;grid-auto-rows:1fr}
 .pst th{font-size:10px}.pst th.psd{min-width:34px;text-align:center}.pst td.psd{text-align:right;color:var(--plan-c);font-style:italic}
 .pst .psl{position:sticky;z-index:2;background:var(--card);text-align:left}
 .pst thead .psl{z-index:5}
-.pst .psl0{left:0}.pst.cols1 .psl0{min-width:150px;box-shadow:1px 0 0 var(--border)}
-.pst.cols3 .psl0{min-width:96px;max-width:96px}.pst.cols3 .psl1{left:96px;min-width:150px;max-width:150px}.pst.cols3 .psl2{left:246px;min-width:84px;box-shadow:1px 0 0 var(--border)}
+.pst .psl{box-sizing:border-box;overflow:hidden;text-overflow:ellipsis}
+.pst .psl0{left:0}.pst.cols1 .psl0{width:200px;min-width:200px;max-width:200px}
+.pst.cols3 .psl0{width:64px;min-width:64px;max-width:64px}.pst.cols3 .psl1{left:64px;width:84px;min-width:84px;max-width:84px}.pst.cols3 .psl2{left:148px;width:52px;min-width:52px;max-width:52px}
+.pst .psm>th:not(.psl):not(.psd){white-space:normal;line-height:1.15;vertical-align:bottom}
+.pst .psm>th .f{display:block;font-weight:400}
 .pst .psp{border-right:2px solid var(--border2)}
 .pst td.pastd,.pst th.pastd{background:color-mix(in srgb,var(--bg2) 60%,var(--card))}
 .pst td.today,.pst th.today{background:var(--accent-bg)}
@@ -1292,8 +1295,12 @@ function viewPS(){
     ${card('By farm','Same totals by farm.',['Farm'],fRows)}
     ${card('By type, variety and farm','"All" rows add up the rows under them.',['Type','Variety','Farm'],tvf)}</div>`;
 }
+(function(){const L=200,W=60;let c='';[1,3].forEach(n=>{for(let i=0;i<11;i++){const sel=`.pst.cols${n} thead tr.psm>:nth-child(${n+1+i}),.pst.cols${n} tbody tr>:nth-child(${n+1+i})`;
+  c+=`${sel}{position:sticky;left:${L+i*W}px;width:${W}px;min-width:${W}px;max-width:${W}px;box-sizing:border-box;padding:4px 5px;z-index:2}.pst.cols${n} tbody tr>:nth-child(${n+1+i}){background:var(--card)}.pst.cols${n} thead tr.psm>:nth-child(${n+1+i}){z-index:6}`}});
+  const st=document.createElement('style');st.textContent=c+'.pst.pst tbody tr.tot>td{background:var(--subtot)}.pst.pst tbody tr.pssub1>td{background:color-mix(in srgb,var(--grp-bg,var(--accent-bg)) 70%,var(--card))}.pst.pst tbody tr.pssub2>td{background:color-mix(in srgb,var(--bg2) 55%,var(--card))}';document.head.appendChild(st)})();
 function psScrollToday(){requestAnimationFrame(()=>document.querySelectorAll('.pswrap').forEach(w=>{const th=w.querySelector(`th[data-psday="${TODAY}"]`);if(!th)return;
-  const fz=[...w.querySelectorAll('thead tr:first-child th.psl')].reduce((t,e)=>t+e.offsetWidth,0);w.scrollLeft=Math.max(0,th.offsetLeft-fz-11*0-260)}))}
+  w.scrollLeft=Math.max(0,th.offsetLeft-860-34*2);
+  if(!w._sync){w._sync=1;w.addEventListener('scroll',()=>{if(window._psLock)return;window._psLock=1;document.querySelectorAll('.pswrap').forEach(o=>{if(o!==w)o.scrollLeft=w.scrollLeft});requestAnimationFrame(()=>window._psLock=0)},{passive:true})}}))}
 function viewChg(){
   const list=filtered();if(!list.length)return noMatch();const ch=allChanges(list,S.since);
   const before=list.reduce((s,p)=>s+estAt(p,S.since),0),after=list.reduce((s,p)=>s+est(p),0);
