@@ -608,6 +608,8 @@ body:not(.present) .page .kpis:not(.pk){align-items:stretch;grid-auto-rows:1fr}
 .pst .psm>th.psrem:not(.psl) .f{white-space:normal;letter-spacing:0}
 .pst .psm>th .f{display:block;font-weight:400;font-size:9px;text-transform:none;margin-top:2px}
 .pst .psm>th.psl{vertical-align:middle}
+#psColMenu{position:fixed;z-index:95;background:var(--card);border:1px solid var(--border2);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.2);padding:8px 10px;min-width:200px;max-height:70vh;overflow:auto}
+#psColMenu label{display:flex;gap:8px;align-items:center;font-size:13px;padding:5px 2px;cursor:pointer}#psColMenu .pscm-act{border-top:1px solid var(--border);margin-top:6px;padding-top:8px}
 .pstools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}.pstools .sub{margin:0}
 .pst td.pssel{background:color-mix(in srgb,var(--accent) 22%,var(--card))!important;outline:1px solid var(--accent);outline-offset:-1px}
 .pst tbody td.num{cursor:cell;user-select:none}
@@ -1318,7 +1320,7 @@ function psStat(){let b=document.getElementById('psStat');if(!b){b=document.crea
   const v=[...PSS.set].map(psNum).filter(x=>x!=null);if(PSS.set.size<2&&!v.length){b.classList.remove('on');return}
   const sm=v.reduce((a,x)=>a+x,0);b.innerHTML=`<span>Sum <b>${n1(sm)}</b></span><span>Avg <b>${v.length?n1(sm/v.length):'–'}</b></span><span>Count <b>${v.length}</b></span><span>Min <b>${v.length?n1(Math.min(...v)):'–'}</b></span><span>Max <b>${v.length?n1(Math.max(...v)):'–'}</b></span>`;b.classList.add('on')}
 function psRect(a,z){const t=a.closest('table'),r0=Math.min(a.parentNode.rowIndex,z.parentNode.rowIndex),r1=Math.max(a.parentNode.rowIndex,z.parentNode.rowIndex),c0=Math.min(a.cellIndex,z.cellIndex),c1=Math.max(a.cellIndex,z.cellIndex);
-  const out=new Set();for(let r=r0;r<=r1;r++){const row=t.rows[r];if(!row||row.parentNode.tagName!=='TBODY')continue;for(let c=c0;c<=c1;c++){const td=row.cells[c];if(td&&td.classList.contains('num'))out.add(td)}}return out}
+  const out=new Set();for(let r=r0;r<=r1;r++){const row=t.rows[r];if(!row||row.parentNode.tagName!=='TBODY')continue;for(let c=c0;c<=c1;c++){const td=row.cells[c];if(td&&td.classList.contains('num')&&td.offsetParent)out.add(td)}}return out}
 function psApply(n){PSS.set.forEach(td=>{if(!n.has(td))td.classList.remove('pssel')});n.forEach(td=>td.classList.add('pssel'));PSS.set=n;psStat()}
 document.addEventListener('mousedown',e=>{const td=e.target.closest('.pst tbody td.num');if(!td){if(!e.target.closest('#psStat,#psDlg'))psClear();return}
   e.preventDefault();const t=td.closest('table');if(PSS.tbl&&PSS.tbl!==t)psClear();PSS.tbl=t;
@@ -1360,16 +1362,34 @@ function viewPS(noK){
       fk.forEach(f=>tvf+=row([esc(t),esc(v),esc(f)],fs[f]))})});
   tvf+=row(['','Total',''],list,'tot');
   const card=(title,sub,labels,body)=>`<div class="card"><h2>${title}</h2><div class="sub">${sub}</div><div class="table-wrap pswrap"><table class="pst cols${labels.length}">${head(labels)}<tbody>${body}</tbody></table></div></div>`;
-  return (noK?'':kpis(list))+`<div class="pstools"><button class="btn sm" data-psf-add>+ Formula column</button><span class="sub">Drag over numbers to see Sum · Avg · Count · Min · Max (Shift-click extends, ⌘/Ctrl-click adds, ⌘/Ctrl-C copies). Formula columns are saved in this browser only.</span></div><div class="stack">
+  return (noK?'':kpis(list))+`<div class="pstools"><button class="btn sm" data-pscol-btn>Columns ▾</button><button class="btn sm" data-psf-add>+ Formula column</button><span class="sub">Drag over numbers to see Sum · Avg · Count · Min · Max (Shift-click extends, ⌘/Ctrl-click adds, ⌘/Ctrl-C copies). Formula columns are saved in this browser only.</span></div><div class="stack">
     ${card('By variety','Same columns as the Plan tab of the hourly sheet. Day columns are planned Raw PK tonnes for the whole season; past days are shaded, today is highlighted.',['Variety'],vRows)}
     ${card('By farm','Same totals by farm.',['Farm'],fRows)}
     ${card('By type, variety and farm','"All" rows add up the rows under them.',['Type','Variety','Farm'],tvf)}</div>`;
 }
-function psCSS(){const L=200,W=60,N=11+PSF.length;let c='';[1,3].forEach(n=>{c+=`.pst.cols${n} thead tr.psm>:nth-child(${n+N}),.pst.cols${n} tbody tr>:nth-child(${n+N}){box-shadow:inset -2px 0 0 var(--border2)}`;for(let i=0;i<N;i++){const sel=`.pst.cols${n} thead tr.psm>:nth-child(${n+1+i}),.pst.cols${n} tbody tr>:nth-child(${n+1+i})`;
-  c+=`${sel}{position:sticky;left:${L+i*W}px;width:${W}px;min-width:${W}px;max-width:${W}px;box-sizing:border-box;padding:4px 4px;z-index:2;text-align:center}.pst.cols${n} tbody tr>:nth-child(${n+1+i}){background:var(--card)}.pst.cols${n} thead tr.psm>:nth-child(${n+1+i}){z-index:6}`}});
+/* column show/hide (saved in this browser) */
+const PSCOLS=['Total area','Prod area','Prod qty','Yield','Budget','Agro qty','Est. change','Harvest','Sales','Remaining','Period'];
+let PSHID={};try{PSHID=JSON.parse(localStorage.getItem('hp2-pscols')||'{}')||{}}catch(e){}
+const psColKeys=()=>[...PSCOLS,...PSF.map(f=>'f:'+f.name)];
+const psVisN=()=>psColKeys().filter(k=>!PSHID[k]).length;
+function psColMenu(btn){let m=document.getElementById('psColMenu');if(m){m.remove();return}
+  m=document.createElement('div');m.id='psColMenu';const r=btn.getBoundingClientRect();m.style.left=r.left+'px';m.style.top=(r.bottom+4)+'px';
+  m.innerHTML=psColKeys().map(k=>`<label><input type="checkbox" data-pscol="${esc(k)}" ${PSHID[k]?'':'checked'}> ${esc(k.startsWith('f:')?k.slice(2)+' (formula)':k)}</label>`).join('')+`<div class="pscm-act"><button class="btn sm" data-pscol-all>Show all</button></div>`;
+  document.body.appendChild(m)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pscol-btn]');if(b){psColMenu(b);return}
+  const m=document.getElementById('psColMenu');if(m&&!e.target.closest('#psColMenu'))m.remove();
+  if(e.target.closest('[data-pscol-all]')){PSHID={};localStorage.setItem('hp2-pscols','{}');m?.querySelectorAll('input').forEach(i=>i.checked=true);psCSS();psScrollToday(true)}});
+document.addEventListener('change',e=>{const i=e.target.closest('[data-pscol]');if(!i)return;if(i.checked)delete PSHID[i.dataset.pscol];else PSHID[i.dataset.pscol]=1;
+  localStorage.setItem('hp2-pscols',JSON.stringify(PSHID));psCSS();psScrollToday(true)});
+function psCSS(){const L=200,W=60,keys=psColKeys(),N=keys.length;let c='';[1,3].forEach(n=>{let vi=0,last=-1;keys.forEach((k,i)=>{if(!PSHID[k])last=i});
+  if(last>=0)c+=`.pst.cols${n} thead tr.psm>:nth-child(${n+1+last}),.pst.cols${n} tbody tr>:nth-child(${n+1+last}){box-shadow:inset -2px 0 0 var(--border2)}`;
+  else c+=`.pst.cols${n} .psl:last-of-type{box-shadow:inset -2px 0 0 var(--border2)}`;
+  for(let i=0;i<N;i++){const sel=`.pst.cols${n} thead tr.psm>:nth-child(${n+1+i}),.pst.cols${n} tbody tr>:nth-child(${n+1+i})`;
+  if(PSHID[keys[i]]){c+=`${sel}{display:none}`;continue}const x=vi++;
+  c+=`${sel}{position:sticky;left:${L+x*W}px;width:${W}px;min-width:${W}px;max-width:${W}px;box-sizing:border-box;padding:4px 4px;z-index:2;text-align:center}.pst.cols${n} tbody tr>:nth-child(${n+1+i}){background:var(--card)}.pst.cols${n} thead tr.psm>:nth-child(${n+1+i}){z-index:6}`}});
   let st=document.getElementById('psCSS');if(!st){st=document.createElement('style');st.id='psCSS';document.head.appendChild(st)}st.textContent=c+'.pst.pst tbody tr.tot>td{background:var(--subtot)}.pst.pst tbody tr.pssub1>td{background:color-mix(in srgb,var(--grp-bg,var(--accent-bg)) 70%,var(--card))}.pst.pst tbody tr.pssub2>td{background:color-mix(in srgb,var(--bg2) 55%,var(--card))}'}
-function psScrollToday(){psCSS();psClear();requestAnimationFrame(()=>document.querySelectorAll('.pswrap').forEach(w=>{const r1=w.querySelector('thead tr.psm');if(r1){const h=r1.getBoundingClientRect().height;w.querySelectorAll('thead tr:nth-child(2) th').forEach(t=>t.style.top=h+'px')}const th=w.querySelector(`th[data-psday="${TODAY}"]`);if(!th)return;
-  w.scrollLeft=Math.max(0,th.offsetLeft-(200+(11+PSF.length)*60)-34*2);
+function psScrollToday(keepSel){psCSS();if(!keepSel)psClear();requestAnimationFrame(()=>document.querySelectorAll('.pswrap').forEach(w=>{const r1=w.querySelector('thead tr.psm');if(r1){const h=r1.getBoundingClientRect().height;w.querySelectorAll('thead tr:nth-child(2) th').forEach(t=>t.style.top=h+'px')}const th=w.querySelector(`th[data-psday="${TODAY}"]`);if(!th)return;
+  w.scrollLeft=Math.max(0,th.offsetLeft-(200+psVisN()*60)-34*2);
   if(!w._sync){w._sync=1;w.addEventListener('scroll',()=>{if(window._psLock)return;window._psLock=1;document.querySelectorAll('.pswrap').forEach(o=>{if(o!==w)o.scrollLeft=w.scrollLeft});requestAnimationFrame(()=>window._psLock=0)},{passive:true})}}))}
 function viewChg(){
   const list=filtered();if(!list.length)return noMatch();const ch=allChanges(list,S.since);
