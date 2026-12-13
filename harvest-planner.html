@@ -613,7 +613,7 @@ body:not(.present) .page .kpis:not(.pk){align-items:stretch;grid-auto-rows:1fr}
 .pst tr.pssub1 td{font-weight:700;background:color-mix(in srgb,var(--grp-bg,var(--accent-bg)) 70%,var(--card))}
 .pst tr.pssub2 td{font-weight:600;background:color-mix(in srgb,var(--bg2) 55%,var(--card))}
 .pst tr.tot td{background:var(--subtot)}
-.pswrap{max-height:calc(100vh - 150px)}
+.card .pswrap{max-height:calc(100vh - 170px);overflow:auto}
 .pst thead th{position:sticky;top:0;z-index:3;background:var(--card)}.pst thead tr:nth-child(2) th{top:22px}
 .pst thead th.psl{z-index:6}
 /* 6: tap targets */
@@ -1299,7 +1299,7 @@ function viewPS(){
 (function(){const L=200,W=60;let c='';[1,3].forEach(n=>{for(let i=0;i<11;i++){const sel=`.pst.cols${n} thead tr.psm>:nth-child(${n+1+i}),.pst.cols${n} tbody tr>:nth-child(${n+1+i})`;
   c+=`${sel}{position:sticky;left:${L+i*W}px;width:${W}px;min-width:${W}px;max-width:${W}px;box-sizing:border-box;padding:4px 4px;z-index:2;text-align:center}.pst.cols${n} tbody tr>:nth-child(${n+1+i}){background:var(--card)}.pst.cols${n} thead tr.psm>:nth-child(${n+1+i}){z-index:6}`}});
   const st=document.createElement('style');st.textContent=c+'.pst.pst tbody tr.tot>td{background:var(--subtot)}.pst.pst tbody tr.pssub1>td{background:color-mix(in srgb,var(--grp-bg,var(--accent-bg)) 70%,var(--card))}.pst.pst tbody tr.pssub2>td{background:color-mix(in srgb,var(--bg2) 55%,var(--card))}';document.head.appendChild(st)})();
-function psScrollToday(){requestAnimationFrame(()=>document.querySelectorAll('.pswrap').forEach(w=>{const th=w.querySelector(`th[data-psday="${TODAY}"]`);if(!th)return;
+function psScrollToday(){requestAnimationFrame(()=>document.querySelectorAll('.pswrap').forEach(w=>{const r1=w.querySelector('thead tr.psm');if(r1){const h=r1.getBoundingClientRect().height;w.querySelectorAll('thead tr:nth-child(2) th').forEach(t=>t.style.top=h+'px')}const th=w.querySelector(`th[data-psday="${TODAY}"]`);if(!th)return;
   w.scrollLeft=Math.max(0,th.offsetLeft-860-34*2);
   if(!w._sync){w._sync=1;w.addEventListener('scroll',()=>{if(window._psLock)return;window._psLock=1;document.querySelectorAll('.pswrap').forEach(o=>{if(o!==w)o.scrollLeft=w.scrollLeft});requestAnimationFrame(()=>window._psLock=0)},{passive:true})}}))}
 function viewChg(){
