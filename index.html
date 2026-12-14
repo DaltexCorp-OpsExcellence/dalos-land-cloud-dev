@@ -1361,7 +1361,7 @@ function RegisterScreen(ctx){
   }
   function refreshAll(){ load(); loadMeta(); loadCounts(); loadFacet(); setFacetAero({key:null,map:null}); }
 
-  var chips=[ {k:'all_status',label:'All',n:counts.all_status}, {k:null,label:'Current',n:counts.all}, {k:'planned',label:'◌ Planned',n:counts.planned}, {k:'replanted',label:'↻ Replanted',n:counts.replanted},
+  var chips=[ {k:'all_status',label:'All',n:counts.all_status}, {k:null,label:'Current',n:counts.all}, {k:'replanted',label:'↻ Replanted',n:counts.replanted},
               {k:'no_cc',label:'Missing cost centre',n:counts.no_cc},
               {k:'no_aero',label:'No Aerobotics',n:counts.no_aero}, {k:'no_root',label:'Rootstock blank',n:counts.no_root},
               {k:'retired',label:'↺ Retired',n:counts.retired}, {k:'cancelled',label:'⊘ Cancelled',n:counts.cancelled} ];
@@ -2200,13 +2200,14 @@ function BlockDetail(p){
           lc==='planned' ? cancelBtn : null,
           // fallow land can be replanted or retired, not split
           (lc!=='planned' && lc!=='fallow') ? ce('button',{className:'btn btn-secondary btn-sm',onClick:function(){setAction('split');}},'Split block') : null,
-          lc!=='planned' ? ce('button',{className:'btn btn-secondary btn-sm',onClick:function(){setAction('replant');}},'Replant') : null,
+          (lc==='EXP'||lc==='WIP'||lc==='nursery') ? ce('button',{className:'btn btn-secondary btn-sm',onClick:function(){setAction('replant');}},'Replant') : null,
           ce('button',{className:'btn btn-secondary btn-sm',onClick:function(){setAction('history');}},'History log'),
           // Retire kept apart from the everyday actions; the divider wraps with it
           lc!=='planned' ? ce('span',{className:'rc-retire-grp'},
             ce('span',{className:'rc-sep','aria-hidden':'true'}),
             ce('button',{className:'btn btn-secondary btn-sm',style:{color:'var(--red)',borderColor:'color-mix(in srgb,var(--red) 45%,var(--border))'},onClick:function(){setAction('retire');},title:'Retire this planting — irreversible'},'Retire')) : null
         ) : (canWrite ? ce('div',{className:'action-row',style:{margin:'0 0 16px',paddingBottom:14,borderBottom:'1px solid var(--border)'}},
+          lc==='retired' ? ce('button',{className:'btn btn-secondary btn-sm',onClick:function(){setAction('retdate');}},'Change retirement date') : null,
           ce('button',{className:'btn btn-secondary btn-sm',onClick:function(){setAction('history');}},'History log')) : null),
         doneBand,
         dupBand,
@@ -2253,6 +2254,7 @@ function BlockDetail(p){
     action==='cancel'  ? ce(CancelPlanModal,{block:b,onClose:function(){setAction(null);},onDone:done}) : null,
     action==='replant' ? ce(ReplantModal,{block:b,onClose:function(){setAction(null);},onDone:done}) : null,
     action==='split'   ? ce(SplitModal,{block:b,onClose:function(){setAction(null);},onDone:done}) : null,
+    action==='retdate' ? ce(RetireDateModal,{block:b,onClose:function(){setAction(null);},onDone:done}) : null,
     action==='history' ? ce(HistoryLogModal,{block:b,onClose:function(){setAction(null);}}) : null,
     action==='recode'  ? ce(RecodeModal,{block:b,peers:peers,onClose:function(){setAction(null);},onDone:function(res){
         var o=(res&&res.old)||{}, n=(res&&res.new)||{};
@@ -4150,7 +4152,7 @@ function useRefData(product_id){
 // One lifecycle track. pre_bearing/bearing are normally age-derived; kept selectable for manual correction.
 // nursery = propagation block (rootstock/berry), outside the bearing track — never auto-derived.
 // cancelled is never offered here — the Cancel plan modal is the only route to it.
-var LIFECYCLES=[['planned','Planned (not yet planted)'],['WIP','WIP — Work in progress'],['EXP','EXP — Expensed (producing)'],['nursery','Nursery (propagation)'],['fallow','Fallow (resting land, not currently planted)'],['retired','Retired']];
+var LIFECYCLES=[['WIP','WIP — Work in progress'],['EXP','EXP — Expensed (producing)'],['nursery','Nursery (propagation)'],['retired','Retired']];
 // a planned block is never offered Retired (a never-planted plan is cancelled, not retired)
 function lcOptions(cur){ return LIFECYCLES.filter(function(l){ return !(cur==='planned' && l[0]==='retired'); }).map(function(l){return {v:l[0],l:l[1]};}); }
 
@@ -4346,6 +4348,29 @@ function SetGeomModal(p){
       s.err?ce('div',{className:'band',style:{color:'var(--red)',borderColor:'var(--red)',background:'var(--red-bg)',marginTop:8}}, s.err):null));
 }
 
+/* ── Change retirement date (retired late / corrected later) ──────────── */
+function RetireDateModal(p){
+  var b=p.block;
+  var d=useState(b.valid_to||new Date().toISOString().slice(0,10)); var date=d[0],setDate=d[1];
+  var st=useState({busy:false,err:null}); var s=st[0],setS=st[1];
+  function save(){
+    if(!date){ setS({busy:false,err:'Choose a date.'}); return; }
+    if(b.valid_from && date<b.valid_from){ setS({busy:false,err:'The retirement date cannot be before the block started ('+b.valid_from+').'}); return; }
+    setS({busy:true,err:null});
+    supabase.from('farm_blocks').update({valid_to:date}).eq('id',b.id).select('id').then(function(r){
+      if(r.error){ setS({busy:false,err:r.error.message}); return; }
+      if(!r.data||!r.data.length){ setS({busy:false,err:'Not saved: you do not have permission to change this block.'}); return; }
+      p.onDone(); });
+  }
+  return ce(Modal,{title:'Change retirement date',sub:b.aydi_block_number,onClose:p.onClose,busy:s.busy,
+    footer:[ce('button',{key:'c',className:'btn btn-secondary btn-sm',onClick:p.onClose,disabled:s.busy},'Cancel'),
+            ce('button',{key:'r',className:'btn btn-primary btn-sm',onClick:save,disabled:s.busy}, s.busy?'Saving…':'Save date')]},
+    ce('div',null,
+      ce('p',{style:{fontSize:13,lineHeight:1.55,color:'var(--text2)'}},'Blocks are often retired late. Set the date the planting actually ended; nothing else about the block changes.'),
+      ce(Field,{label:'Retirement date'}, txt(date,setDate,{type:'date'})),
+      s.err?ce('div',{className:'band',style:{color:'var(--red)',borderColor:'var(--red)',background:'var(--red-bg)'}}, s.err):null));
+}
+
 /* ── Retire ───────────────────────────────────────────────────────────── */
 function RetireModal(p){
   var b=p.block;
@@ -4419,6 +4444,8 @@ function ReplantModal(p){
   function submit(){
     if(!v.variety_id){ setS({busy:false,err:'Choose the new variety.'}); return; }
     var py=numN(v.planting_year); if(py==null){ setS({busy:false,err:'Planting year is required.'}); return; }
+    if(!v.date){ setS({busy:false,err:'Effective date is required.'}); return; }
+    if(py>Number(String(v.date).slice(0,4))){ setS({busy:false,err:'Record the replant once it is planted: the planting year cannot be after the effective date.'}); return; }
     setS({busy:true,err:null,res:null});
     supabase.rpc('fn_replant_block',{ p_parent_id:b.id, p_new_variety_id:v.variety_id,
       p_new_rootstock_id:v.retain?null:(v.rootstock_id||null), p_new_planting_year:py,
@@ -4427,12 +4454,12 @@ function ReplantModal(p){
   }
   if(s.res) return ce(Modal,{title:'Replant recorded',sub:b.aydi_block_number,onClose:p.onDone,
     footer:ce('button',{className:'btn btn-primary btn-sm',onClick:p.onDone},'Done')},
-    ce('div',null, ce('div',{className:'ok-band'},'Replant recorded. The old planting is superseded (kept as history); a fresh planting starts on the same land. No production crosses the replant edge — the new variety builds its own record.')));
+    ce('div',null, ce('div',{className:'ok-band'},'Replant recorded. The old planting is retired (kept as history); the new planting starts as WIP on the same land. No production crosses the replant edge — the new variety builds its own record.')));
   return ce(Modal,{title:'Replant block',sub:b.aydi_block_number,onClose:p.onClose,busy:s.busy,
     footer:[ce('button',{key:'c',className:'btn btn-secondary btn-sm',onClick:p.onClose,disabled:s.busy},'Cancel'),
             ce('button',{key:'r',className:'btn btn-primary btn-sm',onClick:submit,disabled:s.busy}, s.busy?'Recording…':'Record replant')]},
     ce('div',null,
-      ce('p',{style:{fontSize:12.5,lineHeight:1.5,color:'var(--text3)',marginBottom:6}},'Same land, new planting. The current planting is superseded and kept as history; none of its tonnes carry over to the new variety.'),
+      ce('p',{style:{fontSize:12.5,lineHeight:1.5,color:'var(--text3)',marginBottom:6}},'Same land, new planting. The current planting is retired and kept as history; the new one starts as WIP; none of its tonnes carry over to the new variety.'),
       ce(Field,{label:'New variety'}, selx(v.variety_id, up('variety_id'), [{v:'',l:'— select —'}].concat((ref.varieties||[]).map(function(x){return {v:x.id,l:x.name+(x.code?' ('+x.code+')':'')};})))),
       ce('label',{style:{display:'flex',alignItems:'center',gap:8,fontSize:13,margin:'12px 0 2px'}},
         ce('input',{type:'checkbox',checked:v.retain,onChange:function(e){ setV(Object.assign({},v,{retain:e.target.checked})); }}),
@@ -4508,7 +4535,7 @@ function SplitModal(p){
   if(s.res){ var warns=(s.res.data&&s.res.data.warnings)||[];
     return ce(Modal,{title:'Split recorded',sub:b.aydi_block_number,onClose:p.onDone,
       footer:ce('button',{className:'btn btn-primary btn-sm',onClick:p.onDone},'Done')},
-      ce('div',null, ce('div',{className:'ok-band'},'Split recorded. The parent is superseded; each child carries its area-share of the parent’s prior production and its own details. History follows the land.'),
+      ce('div',null, ce('div',{className:'ok-band'},'Split recorded. The parent is retired (kept as history); each child carries its area-share of the parent’s prior production and its own details. History follows the land.'),
         (warns.length?ce('div',{className:'band'}, warns.join(' ')):null),
         (s.res.fails?ce('div',{className:'band'}, s.res.fails+' of '+s.res.geomTotal+' boundary write(s) didn’t save (needs the PostGIS geometry RPC). Every block detail — trees, planted area, aerobotics, cost centre — committed with the split; just redraw those boundaries from the Farm Map.'):null)));
   }
