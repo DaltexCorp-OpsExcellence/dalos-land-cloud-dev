@@ -941,8 +941,8 @@ function loadLin(){ if(LIN_P) return LIN_P;
     var rows=(r&&r.data)||[]; var ids={}; rows.forEach(function(e){ ids[e.parent_block_id]=1; ids[e.child_block_id]=1; }); var list=Object.keys(ids);
     if(!list.length){ LIN={out:{},inn:{}}; return LIN; }
     var chunks=[]; for(var i=0;i<list.length;i+=150) chunks.push(list.slice(i,i+150));
-    return Promise.all(chunks.map(function(c){ return supabase.from('farm_blocks').select('id,aydi_block_number').in('id',c); })).then(function(rs){
-      var nm={}; rs.forEach(function(x){ ((x&&x.data)||[]).forEach(function(b){ nm[b.id]=b.aydi_block_number; }); });
+    return Promise.all(chunks.map(function(c){ return supabase.from('farm_blocks').select('id,aydi_block_number,planting_year').in('id',c); })).then(function(rs){
+      var nm={}; rs.forEach(function(x){ ((x&&x.data)||[]).forEach(function(b){ nm[b.id]=b.aydi_block_number+(b.planting_year?' ('+b.planting_year+')':''); }); });
       var out={},inn={}; rows.forEach(function(e){ var t=e.event_type==='split'?'split':'replant';
         (out[e.parent_block_id]=out[e.parent_block_id]||[]).push({t:t,n:nm[e.child_block_id]||'?'});
         (inn[e.child_block_id]=inn[e.child_block_id]||[]).push({t:t,n:nm[e.parent_block_id]||'?'}); });
