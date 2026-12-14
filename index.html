@@ -119,6 +119,7 @@ button{cursor:pointer}
 .badge-warn{background:var(--amber-bg);border-color:var(--amber-border);color:var(--amber)}
 .badge-fail{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
 .badge-neutral{background:var(--bg2);border-color:var(--border2);color:var(--text3)}
+.lin-tag{display:inline-block;font-size:10.5px;font-weight:600;color:var(--accent);border:1px dashed var(--border2);border-radius:20px;padding:1px 8px;white-space:nowrap}
 .badge-fallow{background:transparent;border-color:var(--amber-border);color:var(--amber)}
 .lc-strike{text-decoration:line-through}
 .btn-tall{min-height:44px}
@@ -933,6 +934,30 @@ function isClosed(lc){ return CLOSED_LC.indexOf(lc)>=0; }
 function isOpen(lc){ return OPEN_LC.indexOf(lc)>=0; }
 function isNonPlanted(lc){ return lc==='cancelled'||lc==='fallow'; }
 // strikethrough only on the status text (never the block name), always with ⊘
+/* lineage tags: "Split → 05-10B, 05-10C" / "Replanted → 00-38A" on the old block, "Split from …" / "Replant of …" on the new one (display only) */
+var LIN=null, LIN_P=null;
+function loadLin(){ if(LIN_P) return LIN_P;
+  LIN_P=supabase.from('farm_block_lineage').select('event_type,parent_block_id,child_block_id').then(function(r){
+    var rows=(r&&r.data)||[]; var ids={}; rows.forEach(function(e){ ids[e.parent_block_id]=1; ids[e.child_block_id]=1; }); var list=Object.keys(ids);
+    if(!list.length){ LIN={out:{},inn:{}}; return LIN; }
+    var chunks=[]; for(var i=0;i<list.length;i+=150) chunks.push(list.slice(i,i+150));
+    return Promise.all(chunks.map(function(c){ return supabase.from('farm_blocks').select('id,aydi_block_number').in('id',c); })).then(function(rs){
+      var nm={}; rs.forEach(function(x){ ((x&&x.data)||[]).forEach(function(b){ nm[b.id]=b.aydi_block_number; }); });
+      var out={},inn={}; rows.forEach(function(e){ var t=e.event_type==='split'?'split':'replant';
+        (out[e.parent_block_id]=out[e.parent_block_id]||[]).push({t:t,n:nm[e.child_block_id]||'?'});
+        (inn[e.child_block_id]=inn[e.child_block_id]||[]).push({t:t,n:nm[e.parent_block_id]||'?'}); });
+      LIN={out:out,inn:inn}; return LIN; }); }, function(){ LIN={out:{},inn:{}}; return LIN; });
+  return LIN_P; }
+function linTags(id){ if(!LIN||!id) return []; var t=[];
+  var grp=function(arr,kind){ return arr.filter(function(x){return x.t===kind;}).map(function(x){return x.n;}).sort(); };
+  var o=LIN.out[id]||[], i=LIN.inn[id]||[], s;
+  if((s=grp(o,'split')).length) t.push({k:'split-out',txt:'Split → '+s.join(', '),tip:'This block was split into '+s.join(', ')});
+  if((s=grp(o,'replant')).length) t.push({k:'rep-out',txt:'Replanted → '+s.join(', '),tip:'This planting was replaced by '+s.join(', ')});
+  if((s=grp(i,'split')).length) t.push({k:'split-in',txt:'Split from '+s.join(', '),tip:'Created by splitting '+s.join(', ')});
+  if((s=grp(i,'replant')).length) t.push({k:'rep-in',txt:'Replant of '+s.join(', '),tip:'New planting replacing '+s.join(', ')});
+  return t; }
+function linText(id){ return linTags(id).map(function(x){return x.txt;}).join(' · '); }
+function linChips(id){ return linTags(id).map(function(x){ return ce('span',{key:x.k,className:'lin-tag',title:x.tip},x.txt); }); }
 function lcText(lc){ return lc==='cancelled' ? [ '⊘ ', ce('span',{key:'s',className:'lc-strike'},'Cancelled') ] : lcLabel(lc); }
 var CANCEL_REASONS=[['plan_dropped','Plan dropped'],['moved_plot','Moved to another plot'],['replaced_plan','Replaced by a different plan'],['other','Other']];
 function localToday(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -1142,7 +1167,8 @@ function RegisterScreen(ctx){
   var ex=useState(null); var exporting=ex[0],setExporting=ex[1];
   var ee=useState(null); var expErr=ee[0],setExpErr=ee[1];
   var asm=useState({}); var aeroSum=asm[0],setAeroSum=asm[1];      // block_id -> TrueFruit summary (Aerobotics), current page
-  var am=useState(null); var aeroIds=am[0],setAeroIds=am[1];    // block_ids with TrueFruit measurements
+  var am=useState(null); var aeroIds=am[0],setAeroIds=am[1];
+  var lnt=useState(0); var setLinTick=lnt[1]; useEffect(function(){ loadLin().then(function(){ setLinTick(function(x){return x+1;}); }); },[]);    // block_ids with TrueFruit measurements
   var asl=useState(false); var aeroLoading=asl[0],setAeroLoading=asl[1];
   var als=useState(null); var aeroLastSync=als[0],setAeroLastSync=als[1];
   var showAero = ctx.crop==='all' || ctx.crop==='citrus';       // TrueFruit covers citrus only
@@ -1422,6 +1448,7 @@ function RegisterScreen(ctx){
               ce('td',{className:'num',style:b.jde_cost_center_id?null:{color:'var(--amber)'}}, b.jde_cost_center_id||'—'),
               ce('td',null, ce('span',{style:{display:'inline-flex',alignItems:'center',gap:6,flexWrap:'wrap'}},
                 ce('span',{className:'badge '+lcBadge(b.lifecycle),title:lcTip(b.lifecycle)}, lcText(b.lifecycle)),
+                linChips(b.id),
                 chainSet[b.id]?ce('span',{title:chainSet[b.id]==='pending'?'A replant is planned for this block; the current planting is still standing — open to see the timeline':'This plot has a replant lineage — open to see the timeline',style:{fontSize:10,fontWeight:600,color:'var(--accent)',border:'1px solid var(--accent2)',background:'color-mix(in srgb,var(--accent2) 12%,transparent)',borderRadius:20,padding:'1px 7px',whiteSpace:'nowrap'}},chainSet[b.id]==='pending'?'↻ replant planned':'↻ replanted'):null)),
               showAero ? aeroRegisterCells(aeroSum[b.id], b.product_id, aeroLoading) : null
             );
@@ -1492,7 +1519,7 @@ function exportPlotList(base, f, progress){
             b.rootstock_code,b.operational_block_id,1,(b.farm_rootstocks&&b.farm_rootstocks.name)||null,(b.varieties&&b.varieties.name)||null,
             b.planting_year, b.tree_count_actual!=null?b.tree_count_actual:b.tree_count_planted,
             b.lifecycle==='EXP'?'On':(b.last_producing_season!=null?b.last_producing_season:null),
-            ta,pl,num(b.aerobotics_area_ha),lcLabel(b.lifecycle),b.comments||null ];
+            ta,pl,num(b.aerobotics_area_ha),lcLabel(b.lifecycle)+(linText(b.id)?' · '+linText(b.id):''),b.comments||null ];
           var notes=[];
           cols.forEach(function(c){
             var y=c[0], w=S[b.id+'|'+y]; if(!w){ row.push(null); return; }
@@ -2194,6 +2221,7 @@ function BlockDetail(p){
           row('Planting year', b.planting_year),
           row('Cost centre', b.jde_cost_center_id||'— not assigned'),
           row('Lifecycle', lcLabel(b.lifecycle)),
+          linText(b.id) ? row('Lineage', linText(b.id)) : null,
           b.lifecycle==='cancelled' ? row('Cancelled', ((CANCEL_REASONS.filter(function(r){return r[0]===b.cancel_reason;})[0]||[null,b.cancel_reason||'—'])[1])+' · '+(b.cancelled_at||'—')+(b.cancel_note?' — '+b.cancel_note:'')) : null
         ),
         ce('div',{className:'section-title',style:{marginTop:18}},ce('span',{className:'section-title-bar'}),'Area'),
