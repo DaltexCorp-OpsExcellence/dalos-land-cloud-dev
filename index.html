@@ -3068,7 +3068,7 @@ function BulkImportScreen(ctx){
 var ROLE_BADGE={total:'badge-pass',aggregate:'badge-warn',residual:'badge-warn',plan:'badge-neutral',branch:'badge-neutral',child:'badge-neutral',other:'badge-neutral'};
 var ROLE_ORDER=['total','plan','aggregate','branch','child','residual','other'];
 function ReferenceDataScreen(ctx){
-  var tb=useState('metrics'); var tab=tb[0],setTab=tb[1];
+  var tb=useHashTab('reference','metrics'); var tab=tb[0],setTab=tb[1];
   var s=useState({loading:true,err:null,d:null}); var st=s[0],set=s[1];
   var msg=useState(null); var flash=msg[0],setFlash=msg[1];
   var no=useState(false); var newOpen=no[0],setNewOpen=no[1];
@@ -3454,7 +3454,7 @@ function NewMetricSetModal(p){
 var FARM_NUM={BD:'17',HA:'04',KH:'05',NO:'06',ME:'07',SA:'02',LA:'13',BA:'28'};
 function ReconciliationScreen(ctx){
   var s=useState({loading:true,err:null,blocks:[]}); var st=s[0],set=s[1];
-  var tb=useState('missing'); var tab=tb[0],setTab=tb[1];
+  var tb=useHashTab('recon','missing'); var tab=tb[0],setTab=tb[1];
   useEffect(function(){ load(); },[ctx.crop]);
   function load(){
     set({loading:true,err:null,blocks:[]});
@@ -4907,7 +4907,7 @@ function HeatmapScreen(ctx){
 
 function BenchmarkScreen(ctx){
   var y=useYieldData(ctx.crop);
-  var tb=useState('cohort'); var tab=tb[0],setTab=tb[1];
+  var tb=useHashTab('bench','cohort'); var tab=tb[0],setTab=tb[1];
   var ff=useState(''); var farmF=ff[0],setFarmF=ff[1];
   var vf=useState(''); var varF=vf[0],setVarF=vf[1];
   var pl=useState({loading:true,map:{}}); var plan=pl[0],setPlan=pl[1];
@@ -5054,10 +5054,21 @@ function initials(n){ n=(n||'').trim(); if(!n) return '—'; var p=n.split(/\s+/
 function wsGridIcon(){ return ce('svg',{viewBox:'0 0 16 16',fill:'currentColor','aria-hidden':'true'},
   [[1.4,1.4],[6.3,1.4],[11.2,1.4],[1.4,6.3],[6.3,6.3],[11.2,6.3],[1.4,11.2],[6.3,11.2],[11.2,11.2]].map(function(p,i){ return ce('rect',{key:i,x:p[0],y:p[1],width:3.4,height:3.4,rx:0.8}); })); }
 
+/* ── Page links: #screen or #screen/tab, so a refresh keeps the page ── */
+function authHash(){ return /access_token|refresh_token|error_description|type=/.test(location.hash||''); }   // never clobber a sign-in redirect
+function hashParts(){ return decodeURIComponent((location.hash||'').replace('#','')).split('/'); }
+function useHashTab(screenKey, def){
+  var h=hashParts(); var s=useState(h[0]===screenKey&&h[1]?h[1]:def);
+  useEffect(function(){ if(authHash()) return; try{ history.replaceState(null,'','#'+screenKey+'/'+s[0]); }catch(e){} },[s[0]]);
+  return s;
+}
+
 /* ── Access gate: farm_can_read() decides entry; users.role gates writes. ── */
 function App(){
   var a=useState({phase:'boot',session:null,role:null,canRead:false}); var auth=a[0], setAuth=a[1];
-  var n=useState((function(){var h=(location.hash||'').replace('#','');return SCREENS[h]?h:'structure';})()); var screen=n[0], setScreen=n[1];
+  var n=useState((function(){var h=hashParts()[0];return SCREENS[h]?h:'structure';})()); var screen=n[0], setScreen=n[1];
+  useEffect(function(){ if(!authHash() && hashParts()[0]!==screen){ try{ history.replaceState(null,'','#'+screen); }catch(e){} } },[screen]);
+  useEffect(function(){ function onHash(){ var h=hashParts()[0]; if(SCREENS[h]) setScreen(h); } window.addEventListener('hashchange',onHash); return function(){ window.removeEventListener('hashchange',onHash); }; },[]);
   /* page-view capture (platform usage report) — log each screen change for a signed-in
      user; 15s de-dupe; fire-and-forget (.then() required, lazy builder). */
   var _pvRef=React.useRef({});

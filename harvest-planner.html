@@ -838,6 +838,7 @@ function agg(list,since){
 const S={tab:'est',farm:'All',type:'All',q:'',since:(addDays(MEETINGS[0],1)===TODAY?MEETINGS[1]:MEETINGS[0]),group:'farm',reason:'All'};
 try{const u=JSON.parse(localStorage.getItem('hp2-ui')||'{}');S.tab=u.tab||S.tab;S.group=u.group||S.group;if(MEETINGS.includes(u.since))S.since=u.since;
   S.farm=u.farm||'All';S.type=u.type||'All';S.days=u.days||7;S.wk=0;S.off=0;S.bd=false;S.howto=!!u.howto}catch(e){}
+{const h=(location.hash||'').slice(1);if(['ps','est','sum','chg'].includes(h))S.tab=h;}   // tab link: #ps #est #sum #chg
 const saveUI=()=>{try{localStorage.setItem('hp2-ui',JSON.stringify({tab:S.tab,group:S.group,since:S.since,farm:S.farm,type:S.type,days:S.days,wk:S.wk,howto:S.howto,bd:S.bd}))}catch(e){}};
 const FARMS=['All',...new Set(PLOTS.map(p=>p.farm))];
 const TYPES=['All',...new Set(PLOTS.map(p=>p.type))];
@@ -874,6 +875,7 @@ function chrome(){
   $('#typeSel').innerHTML=TYPES.map(t=>`<option ${S.type===t?'selected':''}>${t}</option>`).join('');
   $('#since').innerHTML=MEETINGS.map(m=>`<option value="${m}" ${S.since===m?'selected':''}>Week ${wkOf(m)} · from ${fmtD(addDays(m,1))}</option>`).join('');
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));
+  if(location.hash!=='#'+S.tab&&!/access_token|refresh_token|error_description|type=/.test(location.hash))try{history.replaceState(null,'','#'+S.tab)}catch(e){}
   const n=filtered().length;$('#qCount').textContent=n===PLOTS.length?`${n} plots`:`${n} of ${PLOTS.length} plots`;$('#qClr').hidden=!S.q;
   document.body.classList.toggle('showf',!!S.howto);saveUI();
 }
