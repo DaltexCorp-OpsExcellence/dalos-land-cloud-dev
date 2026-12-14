@@ -1168,7 +1168,7 @@ function RegisterScreen(ctx){
   var ee=useState(null); var expErr=ee[0],setExpErr=ee[1];
   var asm=useState({}); var aeroSum=asm[0],setAeroSum=asm[1];      // block_id -> TrueFruit summary (Aerobotics), current page
   var am=useState(null); var aeroIds=am[0],setAeroIds=am[1];
-  var lnt=useState(0); var setLinTick=lnt[1]; useEffect(function(){ loadLin().then(function(){ setLinTick(function(x){return x+1;}); }); },[]);    // block_ids with TrueFruit measurements
+  var lnt=useState(0); var setLinTick=lnt[1]; useEffect(function(){ window.__linRefresh=function(){ setLinTick(function(x){return x+1;}); }; loadLin().then(window.__linRefresh); return function(){ window.__linRefresh=null; }; },[]);    // block_ids with TrueFruit measurements
   var asl=useState(false); var aeroLoading=asl[0],setAeroLoading=asl[1];
   var als=useState(null); var aeroLastSync=als[0],setAeroLastSync=als[1];
   var showAero = ctx.crop==='all' || ctx.crop==='citrus';       // TrueFruit covers citrus only
@@ -1888,7 +1888,7 @@ function BlockDetail(p){
   useEffect(function(){ if(b.variety_code!==undefined&&b.comments!==undefined&&b.rootstock_code!==undefined&&b.block_add!==undefined) return;
     supabase.from('farm_blocks').select('variety_code,rootstock_code,comments,cancel_reason,cancel_note,cancelled_at,block_add').eq('id',b.id).maybeSingle().then(function(r){ if(r.data) setB(function(prev){return Object.assign({},prev,r.data);}); });
   },[b.id]);
-  function done(){ setAction(null); if(p.onChanged) p.onChanged(); }
+  function done(){ setAction(null); LIN=null; LIN_P=null; loadLin().then(function(){ if(window.__linRefresh) window.__linRefresh(); }); if(p.onChanged) p.onChanged(); }   // lineage tags refresh after replant/split
   useEffect(function(){ function esc(e){ if(e.key==='Escape'&&!action) closeDrawer(); } window.addEventListener('keydown',esc); return function(){window.removeEventListener('keydown',esc);}; },[action]);
   useEffect(function(){
     supabase.from('v_farm_season_wide').select('season_year,scenario,planted_area_fed,balance_status,balance_residual_t,detail_mode,updated_at,metrics')
