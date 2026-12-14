@@ -1338,7 +1338,7 @@ function RegisterScreen(ctx){
   var chips=[ {k:'all_status',label:'All',n:counts.all_status}, {k:null,label:'Current',n:counts.all}, {k:'planned',label:'◌ Planned',n:counts.planned}, {k:'replanted',label:'↻ Replanted',n:counts.replanted},
               {k:'no_cc',label:'Missing cost centre',n:counts.no_cc},
               {k:'no_aero',label:'No Aerobotics',n:counts.no_aero}, {k:'no_root',label:'Rootstock blank',n:counts.no_root},
-              {k:'retired',label:'↺ Retired & fallow',n:counts.retired}, {k:'cancelled',label:'⊘ Cancelled',n:counts.cancelled} ];
+              {k:'retired',label:'↺ Retired',n:counts.retired}, {k:'cancelled',label:'⊘ Cancelled',n:counts.cancelled} ];
   if(showAero) chips.splice(chips.length-2,0,{k:'tf',label:'TrueFruit measured',n:counts.tf});
   var aeroSyncNote = (showAero&&aeroLastSync) ? ce('span',{key:'as',style:{fontSize:11,color:'var(--text3)',marginLeft:4},title:'Aerobotics data is copied into Land Cloud once a day (05:30 Cairo). Size now / Coloured / Clean are measured at the last TrueFruit visit; italic columns are Aerobotics forecasts.'},'Aerobotics synced '+aeroDT(aeroLastSync)) : null;
   var pages=Math.max(1,Math.ceil(st.total/PAGE));
@@ -1516,7 +1516,7 @@ function exportPlotList(base, f, progress){
         U.book_append_sheet(wb, ws, tab[0]);
         summary.push([tab[0], bl.length, years[0]||'', years[years.length-1]||'', fb]);
       });
-      var chipName={all_status:'All (every status)',planned:'Planned',retired:'Retired & fallow',cancelled:'Cancelled',replanted:'Replanted',no_cc:'Missing cost centre',no_aero:'No Aerobotics',no_root:'Rootstock blank'};
+      var chipName={all_status:'All (every status)',planned:'Planned',retired:'Retired',cancelled:'Cancelled',replanted:'Replanted',no_cc:'Missing cost centre',no_aero:'No Aerobotics',no_root:'Rootstock blank'};
       var readme=[['DalOS Land Cloud — Orchards Master Plot List (block details + yield history)'],[],
         ['Exported', new Date().toISOString().slice(0,16).replace('T',' ')],
         ['Filters','Crop: '+(f.crop==='all'?'All crops':f.crop)+' · Farm: '+(f.farm||'All farms')+' · Variety: '+((f.varieties&&f.varieties.length)?f.varieties.join(', '):'All varieties')+' · Search: '+(f.search&&f.search.trim()?f.search.trim():'—')+(f.columns?' · '+f.columns:'')+' · List: '+(chipName[f.chip]||'Current (in the ground)')],
