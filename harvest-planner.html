@@ -1245,6 +1245,17 @@ function rollTable(keyFn,label,list,extraCol){
    <tbody>${body}<tr class="tot"><td>Total</td><td class="num">${n0(A.budget)}</td><td class="num mcell" data-mk="rt|${label}|Total" data-mv="${list.reduce((t,p)=>t+estAt(p,monthEnd(S.month)),0)}"><span class="mval">${n0(list.reduce((t,p)=>t+estAt(p,monthEnd(S.month)),0))}</span></td><td class="num">${n0(A.est)}</td><td class="num">${sgn(A.est-A.budget)}</td><td></td><td class="num">${n0(A.tot)}</td><td class="num ytf"><span>EXP ${yExp(list)}</span><span>total ${yAct(list)}</span></td><td class="num">${n0(A.tot/A.est*100)}%</td></tr></tbody></table></div>`;
 }
 
+/* estimate snapshots by farm › variety (farm subtotal row, then its varieties) */
+function snapFV(list,snaps){
+  const cells=(ps)=>{const v=snaps.map(d=>ps.reduce((s,p)=>s+estAt(p,d),0));return v.map((x,i)=>{const ch=i&&Math.abs(x-v[i-1])>0.5;return `<td class="num" style="${ch?'background:var(--amber-bg);color:var(--text)':''}">${n0(x)}</td>`}).join('')};
+  const byF={};list.forEach(p=>(byF[p.farm]=byF[p.farm]||[]).push(p));
+  let rows='';Object.keys(byF).sort((a,b)=>a.localeCompare(b)).forEach(f=>{const fps=byF[f];
+    rows+=`<tr class="tot"><td>${esc(f)}</td><td>All</td><td class="num">${n0(agg(fps).budget)}</td>${cells(fps)}</tr>`;
+    const byV={};fps.forEach(p=>(byV[p.variety]=byV[p.variety]||[]).push(p));
+    Object.entries(byV).sort((a,b)=>agg(b[1]).est-agg(a[1]).est).forEach(([v,ps])=>{rows+=`<tr><td></td><td class="vname">${esc(v)}</td><td class="num calc">${n0(agg(ps).budget)}</td>${cells(ps)}</tr>`})});
+  rows+=`<tr class="tot"><td>Total</td><td></td><td class="num">${n0(agg(list).budget)}</td>${cells(list)}</tr>`;
+  return `<div class="card" style="margin-top:16px"><h2>Estimate snapshots by farm and variety</h2><div class="sub">Same weekly snapshots, split by farm then variety. Farm rows are the farm total. Shaded cells changed that week.</div>
+   <div class="table-wrap sumx"><table><thead><tr><th>Farm</th><th>Variety</th><th>Budget</th>${snaps.map(d=>`<th>${d===TODAY?'Today':fmtD(d)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>`}
 function viewSum(){
   const list=filtered();if(!list.length)return noMatch();
   // weekly snapshots replace the hand-frozen dated columns in the old Plan tab
@@ -1262,7 +1273,7 @@ function viewSum(){
    <div class="card"><h2>By farm</h2><div class="sub">Same totals, rolled up by farm.</div>${rollTable(p=>p.farm,'Farm',list)}</div>
   </div>
   <div class="card"><h2>Estimate snapshots</h2><div class="sub">Estimate per variety as it stood each week, taken from the change history. This replaces copying the totals into dated columns by hand. Shaded cells changed that week.</div>
-   <div class="table-wrap sumx"><table><thead><tr><th>Variety</th><th>Budget</th>${snaps.map(d=>`<th>${d===TODAY?'Today':fmtD(d)}</th>`).join('')}</tr></thead><tbody>${snapRows}${snapTot}</tbody></table></div></div>`;
+   <div class="table-wrap sumx"><table><thead><tr><th>Variety</th><th>Budget</th>${snaps.map(d=>`<th>${d===TODAY?'Today':fmtD(d)}</th>`).join('')}</tr></thead><tbody>${snapRows}${snapTot}</tbody></table></div></div>+snapFV(list,snaps);
 }
 
 function allChanges(list,from,to=TODAY){
