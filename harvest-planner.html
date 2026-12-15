@@ -1272,15 +1272,15 @@ function allChanges(list,from,to=TODAY){
 /* ---------- Plan sheet: the "Plan" tab of the hourly Google Sheet, as a view (same columns + one plan column per day) ----------
    Total area · Prod area (EXP) · Prod area qty (budget of EXP plots) · Yield/area (= qty ÷ prod area) · Budget · Agro qty (latest estimate)
    · Est. change (agro − budget) · Harvested (Raw PK) · Sales (field sorting + local sales) · Remain (budget − harvested) · Period (plan from today to season end) */
-function psAgg(ps){const o={area:0,parea:0,pqty:0,bud:0,agro:0,harv:0,sales:0,period:0};
-  ps.forEach(p=>{o.area+=p.area;if(productive(p)){o.parea+=p.area;o.pqty+=p.budget||0}o.bud+=p.budget||0;o.agro+=est(p);o.harv+=total(p);o.sales+=p.local||0});
+function psAgg(ps){const o={area:0,parea:0,pqty:0,pharv:0,bud:0,agro:0,harv:0,sales:0,period:0};
+  ps.forEach(p=>{o.area+=p.area;if(productive(p)){o.parea+=p.area;o.pqty+=p.budget||0;o.pharv+=total(p)}o.bud+=p.budget||0;o.agro+=est(p);o.harv+=total(p);o.sales+=p.local||0});
   return o}
 function psDays(){let lo=null,hi=null;for(const k in PLAN){if(!PLAN[k])continue;const d=k.slice(k.lastIndexOf('|')+1);if(!lo||d<lo)lo=d;if(!hi||d>hi)hi=d}
   lo=lo&&lo<TODAY?lo:TODAY;lo=lo.slice(0,8)+'01';if(lo<SEASON_LO)lo=SEASON_LO;
   let end=hi&&hi>TODAY?hi:addDays(TODAY,30);const e=new Date(end.slice(0,7)+'-01T00:00:00Z');e.setUTCMonth(e.getUTCMonth()+1);e.setUTCDate(0);end=e.toISOString().slice(0,10);if(end>SEASON_HI)end=SEASON_HI;
   const out=[];for(let d=lo;d<=end;d=addDays(d,1))out.push(d);return out}
 /* --- formula columns (saved in this browser only) --- */
-const PSVARS=[['Total area','area'],['Prod area','parea'],['Prod qty','pqty'],['Yield','yield'],['Budget','bud'],['Agro qty','agro'],['Agro','agro'],['Est. change','change'],['Change','change'],['Harvest','harv'],['Harvested','harv'],['Sales','sales'],['Remaining','remain'],['Remain','remain'],['Period','period']];
+const PSVARS=[['Total area','area'],['Prod area','parea'],['Prod qty','pqty'],['Yield','yield'],['Budget yield','yield'],['Actual yield','ayield'],['Budget','bud'],['Agro qty','agro'],['Agro','agro'],['Est. change','change'],['Change','change'],['Harvest','harv'],['Harvested','harv'],['Sales','sales'],['Remaining','remain'],['Remain','remain'],['Period','period']];
 function psParse(src){const t=[];let s=src.trim(),i=0;const names=[...PSVARS].sort((a,b)=>b[0].length-a[0].length);
   while(i<s.length){const c=s[i];if(/\s/.test(c)){i++;continue}
     if(/[0-9.]/.test(c)){const m=s.slice(i).match(/^[0-9]*\.?[0-9]+/);if(!m)throw 'Bad number';t.push({n:+m[0]});i+=m[0].length;continue}
@@ -1302,7 +1302,7 @@ const psSave=()=>localStorage.setItem('hp2-psf',JSON.stringify(PSF.map(f=>({name
 function psDialog(i){const f=i==null?{name:'',expr:''}:PSF[i];const d=document.createElement('div');d.id='psDlg';
   d.innerHTML=`<div class="bx"><h2 style="margin:0">${i==null?'Add':'Edit'} formula column</h2><label>Column name</label><input id="psN" maxlength="24" placeholder="e.g. % harvested" value="${esc(f.name)}">
   <label>Formula: use + − × ÷ ( ) and the column names below</label><input id="psE" placeholder="e.g. Harvest / Budget * 100" value="${esc(f.expr)}">
-  <div class="chips">${['Total area','Prod area','Prod qty','Yield','Budget','Agro qty','Est. change','Harvest','Sales','Remaining','Period'].map(n=>`<button data-ins="${n}">${n}</button>`).join('')}</div>
+  <div class="chips">${['Total area','Prod area','Prod qty','Yield','Actual yield','Budget','Agro qty','Est. change','Harvest','Sales','Remaining','Period'].map(n=>`<button data-ins="${n}">${n}</button>`).join('')}</div>
   <div class="err" id="psErr"></div><div class="act"><button class="btn sm" id="psX">Cancel</button><button class="btn sm pri" id="psOk">Save</button></div></div>`;
   document.body.appendChild(d);const N=d.querySelector('#psN'),E=d.querySelector('#psE'),Er=d.querySelector('#psErr');(i==null?N:E).focus();
   const close=()=>d.remove();
@@ -1340,13 +1340,13 @@ function viewPS(noK){
   const PER={};for(const k in PLAN){const i=k.lastIndexOf('|');if(k.slice(i+1)>=TODAY)PER[k.slice(0,i)]=(PER[k.slice(0,i)]||0)+(PLAN[k]||0)}   /* plan from today to season end, per plot */
   const days=psDays();const z=v=>Math.abs(v)<0.05?'<span class="calc">–</span>':n0(v);
   const dcls=d=>{const w=new Date(d+'T00:00:00Z').getUTCDay();return (d===TODAY?'today ':d<TODAY?'pastd ':'')+(w===5?'wk':'')};
-  const head=(labels)=>`<thead><tr class="psm">${labels.map((l,i)=>`<th class="psl psl${i}" rowspan="2">${l}</th>`).join('')}<th rowspan="2">Total area</th><th rowspan="2">Prod area<span class="f">EXP</span></th><th rowspan="2">Prod qty<span class="f">budget EXP</span></th><th rowspan="2">Yield<span class="f">t/fed EXP</span></th><th rowspan="2">Budget</th><th rowspan="2">Agro qty<span class="f">latest</span></th><th rowspan="2">Est. change</th><th rowspan="2">Harvest<span class="f">Raw PK</span></th><th rowspan="2">Sales<span class="f">sort + local</span></th><th rowspan="2" class="psrem">Remaining<span class="f">latest − Raw PK</span></th><th rowspan="2" class="psp">Period<span class="f">today → end</span></th>${PSF.map((f,i)=>`<th rowspan="2" class="psfh" title="${esc(f.expr)}">${esc(f.name)}<span class="f"><button class="psfb" data-psf-edit="${i}" title="Edit">✎</button><button class="psfb" data-psf-del="${i}" title="Remove">✕</button></span></th>`).join('')}${days.map(d=>`<th class="psd ${dcls(d)}">${new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'})}</th>`).join('')}</tr>
+  const head=(labels)=>`<thead><tr class="psm">${labels.map((l,i)=>`<th class="psl psl${i}" rowspan="2">${l}</th>`).join('')}<th rowspan="2">Total area</th><th rowspan="2">Prod area<span class="f">EXP</span></th><th rowspan="2">Prod qty<span class="f">budget EXP</span></th><th rowspan="2">Yield<span class="f">budget t/fed EXP</span></th><th rowspan="2" title="Raw PK harvested from EXP plots ÷ EXP area, season to date">Yield<span class="f">actual t/fed EXP</span></th><th rowspan="2">Budget</th><th rowspan="2">Agro qty<span class="f">latest</span></th><th rowspan="2">Est. change</th><th rowspan="2">Harvest<span class="f">Raw PK</span></th><th rowspan="2">Sales<span class="f">sort + local</span></th><th rowspan="2" class="psrem">Remaining<span class="f">latest − Raw PK</span></th><th rowspan="2" class="psp">Period<span class="f">today → end</span></th>${PSF.map((f,i)=>`<th rowspan="2" class="psfh" title="${esc(f.expr)}">${esc(f.name)}<span class="f"><button class="psfb" data-psf-edit="${i}" title="Edit">✎</button><button class="psfb" data-psf-del="${i}" title="Remove">✕</button></span></th>`).join('')}${days.map(d=>`<th class="psd ${dcls(d)}">${new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'})}</th>`).join('')}</tr>
     <tr>${days.map(d=>`<th class="psd ${dcls(d)}" data-psday="${d}">${fmtD(d)}</th>`).join('')}</tr></thead>`;
   const row=(labels,ps,cls)=>{const a=psAgg(ps);const ch=a.agro-a.bud;const pd=days.map(d=>ps.reduce((t,p)=>t+planVal(p,d),0));
     const period=ps.reduce((t,p)=>t+(PER[p.id]||0),0);
-    return `<tr class="${cls||''}">${labels.map((l,i)=>`<td class="psl psl${i}">${l}</td>`).join('')}<td class="num">${n1(a.area)}</td><td class="num">${z(a.parea)}</td><td class="num">${z(a.pqty)}</td><td class="num">${a.parea?n1(a.pqty/a.parea):'<span class="calc">–</span>'}</td>
+    return `<tr class="${cls||''}">${labels.map((l,i)=>`<td class="psl psl${i}">${l}</td>`).join('')}<td class="num">${n1(a.area)}</td><td class="num">${z(a.parea)}</td><td class="num">${z(a.pqty)}</td><td class="num">${a.parea?n1(a.pqty/a.parea):'<span class="calc">–</span>'}</td><td class="num">${a.parea&&a.pharv?n1(a.pharv/a.parea):'<span class="calc">–</span>'}</td>
       <td class="num">${z(a.bud)}</td><td class="num"><b>${z(a.agro)}</b></td><td class="num ${ch>0.5?'pos':ch<-0.5?'neg':''}">${a.bud||a.agro?sgn(ch):'<span class="calc">–</span>'}</td><td class="num">${z(a.harv)}</td><td class="num">${z(a.sales)}</td><td class="num ${a.agro-a.harv<-0.5?'neg':''}">${z(a.agro-a.harv)}</td><td class="num psp">${z(period)}</td>
-      ${PSF.map(f=>{const v=psEval(f.ast,{area:a.area,parea:a.parea,pqty:a.pqty,yield:a.parea?a.pqty/a.parea:null,bud:a.bud,agro:a.agro,change:ch,harv:a.harv,sales:a.sales,remain:a.agro-a.harv,period});return `<td class="num psf ${v!=null&&v<-0.05?'neg':''}">${v==null?'<span class="calc">–</span>':n1(v)}</td>`}).join('')}
+      ${PSF.map(f=>{const v=psEval(f.ast,{area:a.area,parea:a.parea,pqty:a.pqty,yield:a.parea?a.pqty/a.parea:null,ayield:a.parea?a.pharv/a.parea:null,bud:a.bud,agro:a.agro,change:ch,harv:a.harv,sales:a.sales,remain:a.agro-a.harv,period});return `<td class="num psf ${v!=null&&v<-0.05?'neg':''}">${v==null?'<span class="calc">–</span>':n1(v)}</td>`}).join('')}
       ${pd.map((v,i)=>`<td class="num psd ${dcls(days[i])}">${v?n0(v):''}</td>`).join('')}</tr>`};
   const grp=(keyFn)=>{const g={};list.forEach(p=>(g[keyFn(p)]=g[keyFn(p)]||[]).push(p));return g};
   const tOrd=(a,b)=>a.localeCompare(b);
@@ -1370,13 +1370,13 @@ function viewPS(noK){
     ${card('By type, variety and farm','"All" rows add up the rows under them.',['Type','Variety','Farm'],tvf)}</div>`;
 }
 /* column show/hide (saved in this browser) */
-const PSCOLS=['Total area','Prod area','Prod qty','Yield','Budget','Agro qty','Est. change','Harvest','Sales','Remaining','Period'];
+const PSCOLS=['Total area','Prod area','Prod qty','Yield','Actual yield','Budget','Agro qty','Est. change','Harvest','Sales','Remaining','Period'];
 let PSHID={};try{PSHID=JSON.parse(localStorage.getItem('hp2-pscols')||'{}')||{}}catch(e){}
 const psColKeys=()=>[...PSCOLS,...PSF.map(f=>'f:'+f.name)];
 const psVisN=()=>psColKeys().filter(k=>!PSHID[k]).length;
 function psColMenu(btn){let m=document.getElementById('psColMenu');if(m){m.remove();return}
   m=document.createElement('div');m.id='psColMenu';const r=btn.getBoundingClientRect();m.style.left=r.left+'px';m.style.top=(r.bottom+4)+'px';
-  m.innerHTML=psColKeys().map(k=>`<label><input type="checkbox" data-pscol="${esc(k)}" ${PSHID[k]?'':'checked'}> ${esc(k.startsWith('f:')?k.slice(2)+' (formula)':k)}</label>`).join('')+`<div class="pscm-act"><button class="btn sm" data-pscol-all>Show all</button></div>`;
+  m.innerHTML=psColKeys().map(k=>`<label><input type="checkbox" data-pscol="${esc(k)}" ${PSHID[k]?'':'checked'}> ${esc(k.startsWith('f:')?k.slice(2)+' (formula)':({'Yield':'Yield (budget)','Actual yield':'Yield (actual)'}[k]||k))}</label>`).join('')+`<div class="pscm-act"><button class="btn sm" data-pscol-all>Show all</button></div>`;
   document.body.appendChild(m)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pscol-btn]');if(b){psColMenu(b);return}
   const m=document.getElementById('psColMenu');if(m&&!e.target.closest('#psColMenu'))m.remove();
