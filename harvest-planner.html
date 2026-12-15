@@ -1247,16 +1247,19 @@ function rollTable(keyFn,label,list,extraCol){
 }
 
 /* estimate snapshots by farm › variety (farm subtotal row, then its varieties) */
+let SNAPM=localStorage.getItem('hp2-snapm')==='vf'?'vf':'fv';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-snapm]');if(!b)return;SNAPM=b.dataset.snapm;localStorage.setItem('hp2-snapm',SNAPM);keepScroll(render)});
 function snapFV(list,snaps){
   const cells=(ps)=>{const v=snaps.map(d=>ps.reduce((s,p)=>s+estAt(p,d),0));return v.map((x,i)=>{const ch=i&&Math.abs(x-v[i-1])>0.5;return `<td class="num" style="${ch?'background:var(--amber-bg);color:var(--text)':''}">${n0(x)}</td>`}).join('')};
-  const byF={};list.forEach(p=>(byF[p.farm]=byF[p.farm]||[]).push(p));
-  let rows='';Object.keys(byF).sort((a,b)=>a.localeCompare(b)).forEach(f=>{const fps=byF[f];
+  const vf=SNAPM==='vf',K1=p=>vf?p.variety:p.farm,K2=p=>vf?p.farm:p.variety;
+  const byF={};list.forEach(p=>(byF[K1(p)]=byF[K1(p)]||[]).push(p));
+  let rows='';Object.keys(byF).sort((a,b)=>vf?agg(byF[b]).est-agg(byF[a]).est:a.localeCompare(b)).forEach(f=>{const fps=byF[f];
     rows+=`<tr class="tot frow"><td>${esc(f)}</td><td>All</td><td class="num">${n0(agg(fps).budget)}</td>${cells(fps)}</tr>`;
-    const byV={};fps.forEach(p=>(byV[p.variety]=byV[p.variety]||[]).push(p));
+    const byV={};fps.forEach(p=>(byV[K2(p)]=byV[K2(p)]||[]).push(p));
     Object.entries(byV).sort((a,b)=>agg(b[1]).est-agg(a[1]).est).forEach(([v,ps])=>{rows+=`<tr><td></td><td class="vname">${esc(v)}</td><td class="num calc">${n0(agg(ps).budget)}</td>${cells(ps)}</tr>`})});
   rows+=`<tr class="tot"><td>Total</td><td></td><td class="num">${n0(agg(list).budget)}</td>${cells(list)}</tr>`;
-  return `<div class="card" style="margin-top:16px"><h2>Estimate snapshots by farm and variety</h2><div class="sub">Same weekly snapshots, split by farm then variety. Farm rows are the farm total. Shaded cells changed that week.</div>
-   <div class="table-wrap sumx frz"><table><thead><tr><th>Farm</th><th>Variety</th><th>Budget</th>${snaps.map(d=>`<th>${d===TODAY?'Today':fmtD(d)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>`}
+  return `<div class="card" style="margin-top:16px"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Estimate snapshots by ${vf?'variety and farm':'farm and variety'}</h2><div class="seg" style="margin-left:auto"><button class="${vf?'':'on'}" data-snapm="fv">Farm × Variety</button><button class="${vf?'on':''}" data-snapm="vf">Variety × Farm</button></div></div><div class="sub">Same weekly snapshots, split by ${vf?'variety then farm. Variety rows are the variety total':'farm then variety. Farm rows are the farm total'}. Shaded cells changed that week.</div>
+   <div class="table-wrap sumx frz"><table><thead><tr><th>${vf?'Variety':'Farm'}</th><th>${vf?'Farm':'Variety'}</th><th>Budget</th>${snaps.map(d=>`<th>${d===TODAY?'Today':fmtD(d)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>`}
 /* frozen farm rows sit just under the frozen header: measure it on first scroll */
 document.addEventListener('scroll',e=>{const w=e.target;if(w&&w.classList&&w.classList.contains('frz')&&!w.dataset.h){const t=w.querySelector('thead');if(t){w.style.setProperty('--frzh',t.offsetHeight+'px');w.dataset.h=1}}},true);
 function viewSum(){
