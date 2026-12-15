@@ -1273,7 +1273,7 @@ function viewSum(){
    <div class="card"><h2>By farm</h2><div class="sub">Same totals, rolled up by farm.</div>${rollTable(p=>p.farm,'Farm',list)}</div>
   </div>
   <div class="card"><h2>Estimate snapshots</h2><div class="sub">Estimate per variety as it stood each week, taken from the change history. This replaces copying the totals into dated columns by hand. Shaded cells changed that week.</div>
-   <div class="table-wrap sumx"><table><thead><tr><th>Variety</th><th>Budget</th>${snaps.map(d=>`<th>${d===TODAY?'Today':fmtD(d)}</th>`).join('')}</tr></thead><tbody>${snapRows}${snapTot}</tbody></table></div></div>+snapFV(list,snaps);
+   <div class="table-wrap sumx"><table><thead><tr><th>Variety</th><th>Budget</th>${snaps.map(d=>`<th>${d===TODAY?'Today':fmtD(d)}</th>`).join('')}</tr></thead><tbody>${snapRows}${snapTot}</tbody></table></div></div>`+snapFV(list,snaps);
 }
 
 function allChanges(list,from,to=TODAY){
