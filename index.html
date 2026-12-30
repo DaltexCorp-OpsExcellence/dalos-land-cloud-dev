@@ -793,7 +793,7 @@ function StructureScreen(ctx){
     if(path.length>=3 && b.plot_code!==path[2].k) return false;
     return true;
   });
-  var scope=scopeAll.filter(function(b){ return isOpen(b.lifecycle); });          // retired/superseded/cancelled/fallow out
+  var scope=scopeAll.filter(function(b){ return isOpen(b.lifecycle); });          // retired/cancelled/fallow out
   var fallowArea=scopeAll.filter(function(b){ return b.lifecycle==='fallow'; }).reduce(function(a,b){return a+Number(b.total_area_fed||0);},0);
   var totalArea=scope.reduce(function(a,b){return a+Number(b.total_area_fed||0);},0);
   var farms=new Set(scope.map(function(b){return b.farm_code;}));
@@ -917,19 +917,19 @@ function StructureScreen(ctx){
 var PAGE = 50;
 var CROP_COLORS = { citrus:'#e08a1e', grapes:'#6a3d9a', mango:'#d94f2a', pomegranate:'#b03060', olives:'#5a6b2a', berries:'#2a5a8a' };
 var ACTIVE_LC = ['EXP','WIP','planned'];   // a cost centre is only expected on active blocks
-// Lifecycle is one track: planned → pre_bearing → bearing → retired (superseded = replant lineage).
+// Lifecycle is one track: planned → pre_bearing → bearing → retired.
 // pre_bearing/bearing are age-derived (season year − planting year vs product threshold).
-// planned/retired/superseded/nursery are manual — never auto-derived (nursery = propagation block, never bears fruit).
+// planned/retired/nursery are manual — never auto-derived (nursery = propagation block, never bears fruit).
 // Status display terms: pre_bearing = WIP (Work in progress), bearing = EXP (Expensed). Stored values unchanged.
-var LC_LABELS={planned:'Planned',WIP:'WIP',EXP:'EXP',retired:'Retired',superseded:'Superseded',nursery:'Nursery',fallow:'Fallow',cancelled:'Cancelled'};
-var LC_TIPS={planned:'Planned (not yet planted)',WIP:'WIP — Work in progress',EXP:'EXP — Expensed',retired:'Retired',superseded:'Superseded (replant lineage)',nursery:'Nursery (propagation)',fallow:'Fallow: land left unplanted between plantings.',cancelled:'Cancelled (planned, never planted)'};
+var LC_LABELS={planned:'Planned',WIP:'WIP',EXP:'EXP',retired:'Retired',nursery:'Nursery',fallow:'Fallow',cancelled:'Cancelled'};
+var LC_TIPS={planned:'Planned (not yet planted)',WIP:'WIP — Work in progress',EXP:'EXP — Expensed',retired:'Retired',nursery:'Nursery (propagation)',fallow:'Fallow: land left unplanted between plantings.',cancelled:'Cancelled (planned, never planted)'};
 function lcLabel(l){ return LC_LABELS[l]||l||'—'; }
 function lcTip(l){ return LC_TIPS[l]||lcLabel(l); }
 function lcBadge(l){ return l==='EXP'?'badge-pass':l==='WIP'?'badge-warn':l==='fallow'?'badge-fallow':'badge-neutral'; }
 function isActive(lc){ return ACTIVE_LC.indexOf(lc)>=0; }
 // Closed = out of Current, counts, area/yield figures, lineage, map. Open = the live register.
-var CLOSED_LC=['retired','superseded','cancelled','fallow'], OPEN_LC=['planned','WIP','EXP','nursery'];
-var CLOSED_IN='(retired,superseded,cancelled,fallow)', NONPLANTED_IN='(cancelled,fallow)';
+var CLOSED_LC=['retired','cancelled','fallow'], OPEN_LC=['planned','WIP','EXP','nursery'];
+var CLOSED_IN='(retired,cancelled,fallow)', NONPLANTED_IN='(cancelled,fallow)';
 function isClosed(lc){ return CLOSED_LC.indexOf(lc)>=0; }
 function isOpen(lc){ return OPEN_LC.indexOf(lc)>=0; }
 function isNonPlanted(lc){ return lc==='cancelled'||lc==='fallow'; }
@@ -1344,18 +1344,17 @@ function RegisterScreen(ctx){
     // Value 'pending' = replant recorded but the new planting is still only planned → '↻ replant planned'.
     supabase.from('farm_blocks').select('id,product_id,farm_code,sector_code,plot_code,block_add,lifecycle,planting_year').then(function(r){
       if(r.error||!r.data) return; var byLand={};
-      var sup={};   // superseded plantings belong under Replanted; cancelled/fallow are not plantings
       // letters overlap = same block: 'A'~'A', and a merged old block 'BC' ~ its split replants 'B' + 'C' (Badr 05-10)
       var lt=function(x){ return String(x.block_add||'').trim().toUpperCase(); };
       var ov=function(a,b){ if(a===b) return true; for(var i=0;i<a.length;i++){ if(b.indexOf(a[i])>=0) return true; } return false; };
-      r.data.forEach(function(x){ if(isNonPlanted(x.lifecycle)) return; if(x.lifecycle==='superseded'){ sup[x.id]=1; return; } var k=x.product_id+'|'+x.farm_code+'|'+x.sector_code+'|'+x.plot_code; var o=byLand[k]=byLand[k]||{ret:[],cur:[]}; (x.lifecycle==='retired'?o.ret:o.cur).push(x); });
+      r.data.forEach(function(x){ if(isNonPlanted(x.lifecycle)) return; var k=x.product_id+'|'+x.farm_code+'|'+x.sector_code+'|'+x.plot_code; var o=byLand[k]=byLand[k]||{ret:[],cur:[]}; (x.lifecycle==='retired'?o.ret:o.cur).push(x); });
       var later=function(p,c){ return p.planting_year==null||c.planting_year==null||Number(p.planting_year)<Number(c.planting_year); };
-      var s=Object.assign({},sup); Object.keys(byLand).forEach(function(k){ var o=byLand[k]; o.ret.forEach(function(p){ o.cur.forEach(function(c){ if(ov(lt(p),lt(c))&&later(p,c)){ s[p.id]=1; s[c.id]=1; } }); }); });
+      var s={}; Object.keys(byLand).forEach(function(k){ var o=byLand[k]; o.ret.forEach(function(p){ o.cur.forEach(function(c){ if(ov(lt(p),lt(c))&&later(p,c)){ s[p.id]=1; s[c.id]=1; } }); }); });
       var lc={}; r.data.forEach(function(x){ lc[x.id]=x.lifecycle; });
       supabase.from('farm_block_lineage').select('parent_block_id,child_block_id').then(function(lr){
         if(lr.data) lr.data.forEach(function(e){ if(e.parent_block_id&&!s[e.parent_block_id])s[e.parent_block_id]=1; if(e.child_block_id&&!s[e.child_block_id])s[e.child_block_id]=1; });
-        // old planting still standing (not retired/superseded) with a planned successor → replant planned
-        if(lr.data) lr.data.forEach(function(e){ var pl=lc[e.parent_block_id]; if(lc[e.child_block_id]==='planned'&&pl&&pl!=='retired'&&pl!=='superseded'){ s[e.parent_block_id]='pending'; s[e.child_block_id]='pending'; } });
+        // old planting still standing (not retired) with a planned successor → replant planned
+        if(lr.data) lr.data.forEach(function(e){ var pl=lc[e.parent_block_id]; if(lc[e.child_block_id]==='planned'&&pl&&pl!=='retired'){ s[e.parent_block_id]='pending'; s[e.child_block_id]='pending'; } });
         chainLoaded.current=true; setChainSet(s);   // → loadCounts re-runs with the Replanted count
       }); });
   }
@@ -1668,7 +1667,7 @@ function geomTile(geo, addable, onAdd){
 /* ── Recode block (staging) — fn_recode_block; mockup v4 ─────────────── */
 var BLOCK_DETAIL_SEL='id,operational_block_id,aydi_block_number,product_id,farm_code,sector_code,plot_code,planting_year,total_area_fed,planted_area_fed,aerobotics_area_ha,jde_cost_center_id,rootstock_id,lifecycle,last_producing_season,farms(name),varieties(name,breeders(name)),farm_rootstocks(name)';
 var RC_REASONS=[['dup','Two blocks shared the same code'],['renumber','Field re-numbered on the ground'],['typo','Code was entered wrong'],['other','Other']];
-var RC_LIVE_OUT='(retired,superseded,cancelled)';     // same "live" rule as fn_recode_block
+var RC_LIVE_OUT='(retired,cancelled)';     // same "live" rule as fn_recode_block
 var RC_PREVIEW=/[?&]recodepreview=1\b/.test(location.search);   // review-only state chips
 function rcStrip(x){ x=String(x==null?'':x).toUpperCase().replace(/^0+/,''); return x||'0'; }
 function rcNorm(s,p,l){ return rcStrip(s)+'-'+rcStrip(p)+String(l||'').toUpperCase(); }   // 0-1A = 00-01A = 00-001A
@@ -1989,7 +1988,7 @@ function BlockDetail(p){
   var replantNote=null;
   if(!lin.loading && !lineageSection && lin.plantings.length>1){
     var lname3=function(pl){ return (pl.varieties&&pl.varieties.name)||'unknown'; };
-    var LCB={planned:['Planned','var(--text3)'],WIP:['WIP','var(--amber)'],nursery:['Nursery','var(--amber)'],EXP:['EXP','var(--green)'],retired:['Retired','var(--text3)'],superseded:['Superseded','var(--text3)'],fallow:['Fallow','var(--amber)']};
+    var LCB={planned:['Planned','var(--text3)'],WIP:['WIP','var(--amber)'],nursery:['Nursery','var(--amber)'],EXP:['EXP','var(--green)'],retired:['Retired','var(--text3)'],fallow:['Fallow','var(--amber)']};
     var sTot=function(id){ var s=lin.series[id]||{}; return Object.keys(s).reduce(function(a,y){return a+(s[y]>0?s[y]:0);},0); };
     var plLast2=function(pl){ if(pl.last_producing_season!=null) return Number(pl.last_producing_season); var s=lin.series[pl.id]||{}, ys=Object.keys(s).filter(function(y){return s[y]>0;}).map(Number); return ys.length?Math.max.apply(null,ys):null; };
     // TRUE predecessors only: produced AND stopped before this block was planted (excludes coexisting/nursery plantings)
@@ -2089,10 +2088,10 @@ function BlockDetail(p){
       return chp(c[0],c[1],c[2], lcLabel(lc)+(age!=null?(' · yr '+age):'')); })());
   var commentBand = b.comments ? ce('div',{className:'band',style:{marginTop:14}}, '⚠ '+b.comments) : null;
 
-  // write actions: none on retired/superseded/cancelled. Cancel plan only while the
+  // write actions: none on retired/cancelled. Cancel plan only while the
   // drawer's loaded seasons are empty (the DB guard re-checks); the span carries the
   // tooltip because disabled buttons don't reliably show `title`.
-  var lc=b.lifecycle, noActs=(lc==='retired'||lc==='superseded'||lc==='cancelled');
+  var lc=b.lifecycle, noActs=(lc==='retired'||lc==='cancelled');
   var hasSeasons=!hist.loading && hist.seasons.length>0, cancelOff=hist.loading||hasSeasons;
   var cancelBtn=ce('span',{key:'cx',title:hasSeasons?'This block has recorded seasons, so use Retire instead.':null,style:{display:'inline-flex'}},
     ce('button',{className:'btn btn-secondary btn-sm btn-tall',disabled:cancelOff,'aria-disabled':cancelOff,
@@ -4856,7 +4855,7 @@ function HeatmapScreen(ctx){
       return {col:col,text:hmText(col),title:base+' · '+(pct>=0?'+':'')+pct+'% vs '+ageBracket(age)+' '+((b.varieties&&b.varieties.name)||b.variety_code)+' peers (n='+n+')'}; }
     var ac=rampColor(v,vmin,vmax); return {col:ac,text:hmText(ac),title:base}; }
   function cellState(b,yy){ if(yy<(b.planting_year||0)) return 'pre'; var v=(cells[b.id]||{})[yy]; if(v!=null)return 'val';
-    if((b.lifecycle==='retired'||b.lifecycle==='superseded')&&b.last_producing_season&&yy>b.last_producing_season) return 'grub'; return 'nodata'; }
+    if(b.lifecycle==='retired'&&b.last_producing_season&&yy>b.last_producing_season) return 'grub'; return 'nodata'; }
   var totalCells=rowBlocks.length*yrs.length, captured=allV.length;
   var swatch=function(cls,label){ return ce('div',{style:{display:'flex',alignItems:'center',gap:6,fontSize:11,color:'var(--text2)'}}, ce('span',{className:'hm-cell '+cls,style:{minWidth:16,width:16,height:12,borderRadius:2}}), label); };
   var diverging=scale==='cohort';
